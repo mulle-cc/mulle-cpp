@@ -1,0 +1,2 @@
+MulleFoundation;tar;;1b729089-130f-4b90-a017-8f53ef5b39fe;${MULLE_FOUNDATION_URL:-https://github.com/MulleFoundation/MulleFoundation/archive/${MULLE_BRANCH}.tar.gz};${MULLE_FOUNDATION_BRANCH:-latest};;;
+MulleFoundation-startup;tar;no-dynamic-link,no-header,no-intermediate-link;5bbc1831-09cd-4801-8a18-922ff85eff44;${MULLE_FOUNDATION_STARTUP_URL:-https://github.com/MulleFoundation/MulleFoundation-startup/archive/${MULLE_BRANCH}.tar.gz};${MULLE_FOUNDATION_STARTUP_BRANCH:-latest};;;

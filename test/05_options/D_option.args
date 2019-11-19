@@ -1,0 +1,1 @@
+-DFOO="X Y" -DBAR --dump-definitions

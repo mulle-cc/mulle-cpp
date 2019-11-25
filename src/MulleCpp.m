@@ -2,14 +2,19 @@
 
 #import "import-private.h"
 
+#include "mulle-bitoperations.h"
+
+#include <stdalign.h>
+#include <setjmp.h>
+
 
 @implementation MulleCpp : NSObject
 
 - (id) init
 {
-   _sysroot        = @"";
+   _sysroot         = @"";
 
-   _definitions    = [NSMutableDictionary new];
+   _definitions     = [NSMutableDictionary new];
 
    _builtinIncludes = [NSMutableArray new];
    _includes        = [NSMutableArray new];
@@ -95,6 +100,7 @@
    [self dumpToFILE:stderr
             options:-1];
 }
+
 
 @end
 

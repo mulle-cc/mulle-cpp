@@ -3,6 +3,12 @@
 
 enum
 {
+   MulleCppDebugTokens         = 0x01,
+   MulleCppDebugTokenstream    = 0x02
+};
+
+enum
+{
    MulleCppDumpTitled          = 0x01,
 
    MulleCppDumpDefinitions     = 0x02,
@@ -14,20 +20,34 @@ enum
    MulleCppDumpFlags           = 0x80
 };
 
+
+enum MulleCppInputType
+{
+   MulleCppInputIsData,
+   MulleCppInputIsFileHandle
+};
+
+
 @interface MulleCpp : NSObject
 {
-   NSMutableDictionary   *_definitions;
+   NSMutableDictionary      *_definitions;
+   id                       _input;
+   enum MulleCppInputType   _inputType;
 }
 
-@property( retain, container) NSArray    *includes;
-@property( retain, container) NSArray    *quoteIncludes;
-@property( retain, container) NSArray    *systemIncludes;
-@property( retain, container) NSArray    *builtinIncludes;
+@property( retain, container) NSMutableArray    *includes;
+@property( retain, container) NSMutableArray    *quoteIncludes;
+@property( retain, container) NSMutableArray    *systemIncludes;
+@property( retain, container) NSMutableArray    *builtinIncludes;
 
-@property( copy) NSString                *sysroot;
+@property( copy) NSString                       *sysroot;
+
+@property( assign) id                           target;
+@property( assign) SEL                          action;
 
 @property( assign, getter=isDumpingHeaderPaths) BOOL  dumpingHeaderPaths;
 
+/* setup */
 - (void) define:(NSString *) identifier
           value:(NSString *) value;
 
@@ -36,5 +56,8 @@ enum
 - (void) dump;
 - (void) dumpToFILE:(FILE *) fp
             options:(NSUInteger) options;
+
+/* parse */
+
 
 @end

@@ -1,0 +1,2 @@
+mulle-testallocator;${MULLE_TESTALLOCATOR_NODETYPE:-tar};no-import,no-singlephase;F8F2B9BA-2B19-42FB-B4DD-3A08FEE04B8A;${MULLE_TESTALLOCATOR_URL:-https://github.com/mulle-core/mulle-testallocator/archive/${MULLE_BRANCH}.tar.gz};${MULLE_TESTALLOCATOR_BRANCH:-latest};;;
+mulle-cpp;${MULLE_CPP_NODETYPE:-tar};no-link;107B870E-A631-4957-B6EA-A8FF33C6B3C2;${MULLE_CPP_URL:-https://github.com/nat/mulle-cpp/archive/${MULLE_BRANCH}.tar.gz};${MULLE_CPP_BRANCH:-latest};;;

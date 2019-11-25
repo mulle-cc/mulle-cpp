@@ -1,0 +1,2 @@
+C_COMMENT:"/* I am a long string, who\'d like to be fast parsed. */"
+UNKNOWN:"\n"

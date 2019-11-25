@@ -6,6 +6,10 @@ if( MULLE_TRACE_INCLUDE)
 endif()
 
 set( SOURCES
+src/MulleCpp+Parser.m
+src/MulleCppTokenParser.m
+src/MulleCppTokenPrinter.m
 src/MulleCpp.m
 src/main.m
+src/parser-range.c
 )

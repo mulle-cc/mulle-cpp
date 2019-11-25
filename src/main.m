@@ -5,6 +5,9 @@
 #include "version.h"
 
 #import "MulleCpp.h"
+#import "MulleCpp+Parser.h"
+#import "MulleCppTokenPrinter.h"
+#import "MulleCppTokenParser.h"
 
 
 #include <stdarg.h>
@@ -117,6 +120,17 @@ static NSString  *get_identifier_from_rest_or_next_argument( char *s,
    return( i);
 }
 
+
+NSUInteger  parse_debug_options( char *s)
+{
+   if( ! strcmp( s, "debug-tokens"))
+      return( MulleCppDebugTokens);
+   if( ! strcmp( s, "debug-tokenstream"))
+      return( MulleCppDebugTokenstream);
+   return( 0);
+}
+
+
 NSUInteger  parse_dump_options( char *s)
 {
    if( ! strcmp( s, "dump-titled"))
@@ -215,14 +229,18 @@ NSUInteger  parse_dump_options( char *s)
 int  main( int argc, char *argv[])
 {
    MulleCpp     *cpp;
+   NSData       *data;
    int          i;
    NSUInteger   dumpOptions;
+   NSUInteger   debugOptions;
    NSUInteger   value;
    char         *s;
+   NSString     *input;
 
-   cpp         = [[MulleCpp new] autorelease];
-   dumpOptions = 0;
-   i           = 0;
+   cpp          = [[MulleCpp new] autorelease];
+   dumpOptions  = 0;
+   debugOptions = 0;
+   i            = 0;
 
    while( ++i < argc)
    {
@@ -239,11 +257,24 @@ int  main( int argc, char *argv[])
             goto done;
 
          case 'd' :
-            value = parse_dump_options( s);
-            if( value)
+            if( s[ 1] == 'u')
             {
-               dumpOptions |= value;
-               continue;
+               value = parse_dump_options( s);
+               if( value)
+               {
+                  dumpOptions |= value;
+                  continue;
+               }
+            }
+
+            if( s[ 1] == 'e')
+            {
+               value = parse_debug_options( s);
+               if( value)
+               {
+                  debugOptions |= value;
+                  continue;
+               }
             }
             break;
          }
@@ -300,6 +331,34 @@ done:
               options:dumpOptions];
       return( 0);
    }
+
+   //
+   // We are not parsing stdin, since it can't be memory mapped.
+   // Supporting stdin will also lead to the desire of wanting pipe behaviour.
+   // We can keep the preprocessor much simpler by just looking at memory
+   // mapped files
+   //
+   if( i != argc - 1)
+      usage( NULL);
+
+   input = [[NSFileManager defaultManager] stringWithFileSystemRepresentation:argv[ i]
+                                                                       length:strlen( argv[ i])];
+   data  = [NSData dataWithContentsOfMappedFile:input];
+   if( ! data)
+   {
+      fprintf( stderr, "file \"%s\" not found\n", argv[ i]);
+      exit( 1);
+   }
+
+   if( debugOptions & MulleCppDebugTokens)
+   {
+      [cpp setTarget:[MulleCppTokenPrinter class]];
+      [cpp setAction:@selector( printToken:)];
+   }
+
+   if( debugOptions & MulleCppDebugTokenstream)
+      return( [MulleCppTokenParser parseTokenStream:data]);
+   [cpp parseData:data];
 
    return( 0);
 }

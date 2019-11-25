@@ -10,12 +10,19 @@ src
 )
 
 set( PRIVATE_HEADERS
+src/MulleCpp+Parser-Private.h
 src/import-private.h
 )
 
 set( PUBLIC_HEADERS
+src/MulleCpp+Parser.h
+src/MulleCppTokenParser.h
+src/MulleCppTokenPrinter.h
 src/MulleCpp.h
 src/import.h
+src/mulle-bitoperations.h
+src/mulle-c-escapes.h
+src/parser-range.h
 src/version.h
 )
 

@@ -4,58 +4,6 @@
 		"selected_items":
 		[
 			[
-				"parse",
-				"parser_state\t(MulleCppTokenPrinter.m)"
-			],
-			[
-				"parser_rangearray_ge",
-				"parser_rangearray_get_count\t(parser-range.h)"
-			],
-			[
-				"out",
-				"output\t(MulleCpp+Parser.h)"
-			],
-			[
-				"Mull",
-				"MulleCpp+Parser.h"
-			],
-			[
-				"mu",
-				"MulleCppTokenPrinter.h"
-			],
-			[
-				"parser_rang",
-				"parser_rangeenumerator\t(parser-range.h)"
-			],
-			[
-				"mull",
-				"mulle_parserange\t(parser-range.h)"
-			],
-			[
-				"Mui",
-				"MulleCppTokenPrinter.h"
-			],
-			[
-				"NS",
-				"NSObject\t(MulleCpp.h)"
-			],
-			[
-				"outpt",
-				"output_self\tabc"
-			],
-			[
-				"parser_r",
-				"parser_rangearrayenumerator_next\tabc"
-			],
-			[
-				"parser_rangeenum",
-				"parser_rangeenumerator_next\tabc"
-			],
-			[
-				"par",
-				"parser_range\tabc"
-			],
-			[
 				"s",
 				"s_curr\tuint8_t * s_curr"
 			],
@@ -120,6 +68,10 @@
 				"dumpToFILE\tabc"
 			],
 			[
+				"NS",
+				"NSMutableArray\t(MulleCpp.h)"
+			],
+			[
 				"add",
 				"addToSystemIncludes\tabc"
 			],
@@ -128,8 +80,16 @@
 				"import-private.h"
 			],
 			[
+				"mu",
+				"MulleCpp.h"
+			],
+			[
 				"Mulle",
 				"MulleThreadDontReleaseTarget\tabc"
+			],
+			[
+				"Mull",
+				"MulleThreadDontRetainTarget\tabc"
 			],
 			[
 				"_rel",
@@ -360,6 +320,10 @@
 				"_mulle_objc_infraclass_get_allocator"
 			],
 			[
+				"Mui",
+				"MulleObjCContainerCallback.h"
+			],
+			[
 				"tear",
 				"teardown_callback"
 			],
@@ -514,6 +478,42 @@
 			[
 				"sed",
 				"sed_escaped_key"
+			],
+			[
+				"SOU",
+				"SOURCETREE_FIX_FILE"
+			],
+			[
+				"MULLE_SD",
+				"MULLE_SDE_INSTALLED_EXTENSIONS"
+			],
+			[
+				"OPTION",
+				"OPTION_RECURSE"
+			],
+			[
+				"mulle-env",
+				"mulle-env-bash-completion"
+			],
+			[
+				"MULLE_V",
+				"MULLE_VIRTUAL_ROOT\t(mulle-env)"
+			],
+			[
+				"DEF",
+				"DEFAULT_IFS\t(mulle-env)"
+			],
+			[
+				"OPT",
+				"OPTION_TYPE"
+			],
+			[
+				"fetch_plug",
+				"fetch_plugin_load_all\t(mulle-fetch-plugin.sh)"
+			],
+			[
+				"log_",
+				"log_error"
 			]
 		]
 	},
@@ -567,6 +567,24 @@
 	},
 	"file_history":
 	[
+		"/Volumes/Source/srcM/mulle-cpp/research/hasbyte.c",
+		"/Volumes/Source/srcM/mulle-cpp/research/lt.c",
+		"/Volumes/Source/srcM/mulle-cpp/research/Makefile",
+		"/Volumes/Source/srcM/mulle-cpp/src/mulle-bitoperations.h",
+		"/Volumes/Source/srcM/mulle-cpp/src/mulle-c-escapes.h",
+		"/Volumes/Source/srcM/mulle-cpp/src/MulleCpp.h",
+		"/Volumes/Source/srcM/mulle-cpp/src/MulleCppFile+Lexer.h",
+		"/Volumes/Source/srcM/mulle-cpp/src/MulleCC.h",
+		"/Volumes/Source/srcM/mulle-cpp/src/main.m",
+		"/Volumes/Source/srcM/mulle-cpp/research/continuation/Makefile",
+		"/Volumes/Source/srcM/mulle-cpp/src/MulleCpp.m",
+		"/Volumes/Source/srcM/mulle-cpp/src/lexer-range.h",
+		"/Volumes/Source/srcM/mulle-fnv-selectors/xxhash/xxh3.h",
+		"/Volumes/Source/srcM/mulle-cpp/src/MulleCppFile+Lexer.m",
+		"/Volumes/Source/srcM/mulle-cpp/src/MulleCpp+Parser-Private.h",
+		"/Volumes/Source/srcM/mulle-cpp/src/MulleCpp+Parser.h",
+		"/Volumes/Source/srcM/mulle-cpp/src/MulleCpp+Parser.m",
+		"/Volumes/Source/srcM/mulle-cpp/test-files/strings/many.h",
 		"/Volumes/Source/srcO/mulle-objc/MulleObjC/src/class/NSObject.m",
 		"/Volumes/Source/srcO/mulle-objc/mulle-objc-runtime/src/debug/mulle-objc-lldb.h",
 		"/Volumes/Source/srcO/MulleFoundation/MulleObjCCalendarFoundation/test/20_unit_gmt/range.m",
@@ -676,29 +694,11 @@
 		"/Volumes/Source/srcO/mulle-objc/mulle-objc-developer/dox/RELEASEPLAN.md",
 		"/Volumes/Source/srcO/mulle-objc/mulle-objc-developer/src/mulle-objc/objc-cmake/environment",
 		"/home/src/srcO/REPOS",
-		"/Volumes/Source/srcO/mulle-objc/mulle-objc-compat/src/mulle-objc-compat.h",
-		"/Volumes/Source/srcO/mulle-objc/MulleObjC/src/function/MulleObjCFunctions.m",
-		"/Volumes/Source/srcM/unitkit-fixes/CMakeLists.txt",
-		"/Volumes/Source/srcM/unitkit-fixes/Source/SharedLibrarySource/uk_handler_objc.m",
-		"/home/src/srcO/mulle-objc/mulle-objc-runtime/src/mulle-objc-universe.c",
-		"/Volumes/Source/srcO/mulle-objc/mulle-objc-runtime/src/mulle-objc-universe-class.c",
-		"/Volumes/Source/srcO/mulle-objc/mulle-objc-runtime/src/mulle-objc-universe-global.h",
-		"/Volumes/Source/srcO/mulle-objc/mulle-objc-list/mulle-objc-loader-tool",
-		"/Volumes/Source/srcO/mulle-objc/mulle-objc-runtime/bin/mulle-objc-reverse-uniqueid",
-		"/Volumes/Source/srcO/mulle-objc/mulle-objc-list/mulle-objc-searchid",
-		"/Volumes/Source/srcO/mulle-objc/MulleObjC/src/struct/MulleObjCContainerCallback.m",
-		"/Volumes/Source/srcO/mulle-objc/mulle-objc-runtime/test-compiler/0_compiler/metaabi/rval.m",
-		"/Volumes/Source/srcO/mulle-objc/MulleObjC/foo",
-		"/Volumes/Source/srcO/mulle-objc/MulleObjC/vgcore.9337",
-		"/Volumes/Source/srcO/mulle-objc/MulleObjC/test/NSRange/range.m",
-		"/Volumes/Source/srcO/mulle-objc/MulleObjC/test/NSRange/length.m",
-		"/Volumes/Source/srcO/mulle-objc/MulleObjC/test/NSRange/is_valid.m",
-		"/Volumes/Source/srcO/mulle-objc/MulleObjC/test/NSRange/contains.m",
-		"/Volumes/Source/srcO/mulle-objc/mulle-objc-runtime/src/debug/mulle-objc-lldb.c"
+		"/Volumes/Source/srcO/mulle-objc/mulle-objc-compat/src/mulle-objc-compat.h"
 	],
 	"find":
 	{
-		"height": 50.0
+		"height": 39.0
 	},
 	"find_in_files":
 	{
@@ -713,30 +713,10 @@
 		"case_sensitive": true,
 		"find_history":
 		[
-			"grab_",
-			"parser_rangearray_add",
-			"parser_rangearray_get_bytelength",
-			"token.end",
-			"p->end",
-			"_mulle_uint32_contains_uint8_zero",
-			"parse_range",
-			"#include \"include-private.h\"",
-			"mulle_parserange",
-			"MulleCppDumpTitled",
-			"s_sentinel",
-			"p->state",
-			"p->lineNumber",
-			"p->end",
-			"p->token.start",
-			"p->start",
-			"_used",
-			"_pointers",
-			"mulle_pointer",
-			"pointerpairarray",
-			"_pairs",
-			"_used",
-			"_pointers",
-			"mulle_pointerarray",
+			"r_find_extension_in_searchpath",
+			"XXH3_64bits_update",
+			"XXH3_acc_64bits",
+			"lexer_not_eq",
 			"parser_cr_lf_slow",
 			"_parser_cr_lf_slow",
 			"grab_eol_comment_fast",
@@ -791,23 +771,7 @@
 		"regex": false,
 		"replace_history":
 		[
-			"p->token.file_end",
-			"p->token.end",
-			"parser_range",
-			"parse_range",
-			"p->token.state",
-			"p->token.line",
-			"p->token.file_end",
-			"p->token.file_start",
-			"p->token.start",
-			"_count",
-			"_ranges",
-			"parser_range",
-			"rangearray",
-			"_ranges",
-			"_count",
-			"_ranges",
-			"parser_rangearray",
+			"lexer_exclamation_eq",
 			"parser_go_fast_if_possible",
 			"parser_autoselect_mode",
 			"grab_eol_comment_fast",
@@ -831,7 +795,7 @@
 		"reverse": false,
 		"show_context": false,
 		"use_buffer2": true,
-		"whole_word": false,
+		"whole_word": true,
 		"wrap": true
 	},
 	"incremental_find":

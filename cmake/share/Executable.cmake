@@ -1,4 +1,8 @@
-# can be included multiple times in theory
+### If you want to edit this, copy it from cmake/share to cmake. It will be
+### picked up in preference over the one in cmake/share. And it will not get
+### clobbered with the next upgrade.
+
+# This can be included multiple times
 
 if( MULLE_TRACE_INCLUDE)
    message( STATUS "# Include \"${CMAKE_CURRENT_LIST_FILE}\"" )
@@ -8,9 +12,20 @@ endif()
 if( NOT EXECUTABLE_NAME)
    set( EXECUTABLE_NAME "${PROJECT_NAME}")
 endif()
+if( NOT EXECUTABLE_IDENTIFIER)
+   string( MAKE_C_IDENTIFIER "${EXECUTABLE_NAME}" EXECUTABLE_IDENTIFIER)
+endif()
+if( NOT EXECUTABLE_UPCASE_IDENTIFIER)
+   string( TOUPPER "${EXECUTABLE_IDENTIFIER}" EXECUTABLE_UPCASE_IDENTIFIER)
+endif()
+if( NOT EXECUTABLE_DOWNCASE_IDENTIFIER)
+   string( TOLOWER "${EXECUTABLE_IDENTIFIER}" EXECUTABLE_DOWNCASE_IDENTIFIER)
+endif()
+
 
 if( NOT EXECUTABLE_SOURCES)
    set( EXECUTABLE_SOURCES "${SOURCES}")
+   set( __EXECUTABLE_SOURCES_UNSET ON)
 endif()
 
 #
@@ -29,6 +44,8 @@ add_library( "_1_${EXECUTABLE_NAME}" OBJECT
 
 set( ALL_OBJECT_FILES
    $<TARGET_OBJECTS:_1_${EXECUTABLE_NAME}>
+   ${OTHER_EXECUTABLE_OBJECT_FILES}
+   ${OTHER_${EXECUTABLE_UPCASE_IDENTIFIER}_OBJECT_FILES}
 )
 
 set_property( TARGET "_1_${EXECUTABLE_NAME}" PROPERTY CXX_STANDARD 11)
@@ -94,6 +111,19 @@ project is seemingly not setup for Objective-C.")
       ${INSTALL_EXECUTABLE_TARGETS}
    )
 
+   if( EXECUTABLE_RESOURCES)
+      set( INSTALL_${EXECUTABLE_UPCASE_IDENTIFIER}_RESOURCES ${EXECUTABLE_RESOURCES})
+   else()
+      if( RESOURCES)
+         set( INSTALL_${EXECUTABLE_UPCASE_IDENTIFIER}_RESOURCES ${RESOURCES})
+      endif()
+   endif()
+
    include( PostExecutable OPTIONAL)
 
+   # clean EXECUTABLE_SOURCES for the next run, if set by this script
+   if( __EXECUTABLE_SOURCES_UNSET )
+      unset( EXECUTABLE_SOURCES)
+      unset( __EXECUTABLE_SOURCES_UNSET)
+   endif()
 endif()

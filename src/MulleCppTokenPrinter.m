@@ -1,22 +1,24 @@
 #import "MulleCppTokenPrinter.h"
 
-#import "MulleCpp+Parser.h"
+#import "MulleCppFile+Lexer.h"
 
 #include <ctype.h>
 
 
 @implementation MulleCppTokenPrinter
 
-static char  *c_string_for_parser_state( enum parser_state   state)
+static char  *c_string_for_lexer_state( enum lexer_state   state)
 {
    switch( state)
    {
    case unknown           : return( "UNKNOWN");
    case multiline_comment : return( "C_COMMENT");
+   case identifier        : return( "IDENTIFIER");
    case eol_comment       : return( "CPP_COMMENT");
    case string            : return( "STRING");
    case characters        : return( "CHARACTERS");
    case number            : return( "NUMBER");
+   case whitespace        : return( "WHITESPACE");
    case eof               : return( "EOF");
    case fatal             : return( "FATAL");
    }
@@ -61,14 +63,14 @@ static void  print_as_cstring( uint8_t *s, int len)
 }
 
 
-+ (void) printToken:(struct parser_token *) t
++ (void) printToken:(struct lexer_token *) t
 {
-   struct parser_range                  *range;
-   struct parser_rangearrayenumerator   rover;
+   struct lexer_range                  *range;
+   struct lexer_rangearrayenumerator   rover;
 
-   printf( "%s:", c_string_for_parser_state( t->state));
-   rover = parser_rangearray_enumerate( &t->ranges);
-   while( (range = parser_rangearrayenumerator_next( &rover)))
+   printf( "%s:", c_string_for_lexer_state( t->state));
+   rover = lexer_rangearray_enumerate( &t->ranges);
+   while( (range = lexer_rangearrayenumerator_next( &rover)))
    {
       switch( t->state)
       {

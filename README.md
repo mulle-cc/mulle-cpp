@@ -32,3 +32,9 @@ project for you:
 ```
 mulle-sde craft
 ```
+
+# Links
+
+mulle-cpp tries to implement all the rules as outlined here:
+
+[gnu cpp](https://gcc.gnu.org/onlinedocs/gcc-2.95.3/cpp_1.html]

@@ -1,3 +1,7 @@
+### If you want to edit this, copy it from cmake/share to cmake. It will be
+### picked up in preference over the one in cmake/share. And it will not get
+### clobbered with the next upgrade.
+
 # This in theory can be included multiple times
 
 if( MULLE_TRACE_INCLUDE)
@@ -9,15 +13,26 @@ endif()
 if( NOT LIBRARY_NAME)
    set( LIBRARY_NAME "${PROJECT_NAME}")
 endif()
+if( NOT LIBRARY_IDENTIFIER)
+   string( MAKE_C_IDENTIFIER "${LIBRARY_NAME}" LIBRARY_IDENTIFIER)
+endif()
+if( NOT LIBRARY_UPCASE_IDENTIFIER)
+   string( TOUPPER "${LIBRARY_IDENTIFIER}" LIBRARY_UPCASE_IDENTIFIER)
+endif()
+if( NOT LIBRARY_DOWNCASE_IDENTIFIER)
+   string( TOLOWER "${LIBRARY_IDENTIFIER}" LIBRARY_DOWNCASE_IDENTIFIER)
+endif()
+
 
 if( NOT LIBRARY_SOURCES)
    set( LIBRARY_SOURCES "${SOURCES}")
+   set( __LIBRARY_SOURCES_UNSET ON)
 endif()
 
 include( PreLibrary OPTIONAL)
 
 if( NOT LIBRARY_SOURCES)
-   message( FATAL_ERROR "There are no sources to compile for libray ${LIBRARY_NAME}. Did mulle-sde update run yet ?")
+   message( FATAL_ERROR "There are no sources to compile for library ${LIBRARY_NAME}. Did mulle-sde update run yet ?")
 endif()
 
 # Libraries are built in two stages:
@@ -38,9 +53,18 @@ add_library( "_1_${LIBRARY_NAME}" OBJECT
 
 set( ALL_OBJECT_FILES
    $<TARGET_OBJECTS:_1_${LIBRARY_NAME}>
+   ${OTHER_LIBRARY_OBJECT_FILES}
+   ${OTHER_${LIBRARY_UPCASE_IDENTIFIER}_OBJECT_FILES}
 )
 
 set_property( TARGET "_1_${LIBRARY_NAME}" PROPERTY CXX_STANDARD 11)
+
+#
+# Sometimes needed for elder linux ? Seen on xenial, with mulle-mmap
+#
+if( BUILD_SHARED_LIBS)
+   set_property(TARGET "_1_${LIBRARY_NAME}" PROPERTY POSITION_INDEPENDENT_CODE TRUE)
+endif()
 
 
 if( STAGE2_SOURCES)
@@ -53,6 +77,9 @@ if( STAGE2_SOURCES)
       $<TARGET_OBJECTS:_2_${LIBRARY_NAME}>
    )
    set_property( TARGET "_2_${LIBRARY_NAME}" PROPERTY CXX_STANDARD 11)
+   if( BUILD_SHARED_LIBS)
+      set_property(TARGET "_2_${LIBRARY_NAME}" PROPERTY POSITION_INDEPENDENT_CODE TRUE)
+   endif()
 else()
    if( STAGE2_HEADERS)
       message( FATAL_ERROR "No STAGE2_SOURCES found but STAGE2_HEADERS exist")
@@ -130,10 +157,10 @@ if( LINK_PHASE)
    )
 
    if( LIBRARY_RESOURCES)
-      set( INSTALL_${LIBRARY_NAME}_RESOURCES ${LIBRARY_RESOURCES})
+      set( INSTALL_${LIBRARY_UPCASE_IDENTIFIER}_RESOURCES ${LIBRARY_RESOURCES})
    else()
       if( RESOURCES)
-         set( INSTALL_${LIBRARY_NAME}_RESOURCES ${RESOURCES})
+         set( INSTALL_${LIBRARY_UPCASE_IDENTIFIER}_RESOURCES ${RESOURCES})
       endif()
    endif()
 
@@ -141,3 +168,9 @@ if( LINK_PHASE)
 endif()
 
    ### Install
+
+   # clean LIBRARY_SOURCES for the next run, if set by this script
+if( __LIBRARY_SOURCES_UNSET )
+   unset( LIBRARY_SOURCES)
+   unset( __LIBRARY_SOURCES_UNSET)
+endif()

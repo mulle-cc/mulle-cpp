@@ -1,0 +1,15 @@
+#import "import.h"
+
+
+@class MulleCpp;
+
+
+//
+// PLAN: clang parser struktur kopieren und nach ObjC wandeln
+//
+@interface MulleCC : NSObject
+
+@property( retain) MulleCpp *  cpp;
+
+@end
+

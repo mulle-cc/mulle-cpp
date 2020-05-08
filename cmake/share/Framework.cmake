@@ -1,3 +1,7 @@
+### If you want to edit this, copy it from cmake/share to cmake. It will be
+### picked up in preference over the one in cmake/share. And it will not get
+### clobbered with the next upgrade.
+
 # This in theory can be included multiple times
 
 if( MULLE_TRACE_INCLUDE)
@@ -9,6 +13,15 @@ endif()
 #
 if( NOT FRAMEWORK_NAME)
    set( FRAMEWORK_NAME "${PROJECT_NAME}")
+endif()
+if( NOT FRAMEWORK_IDENTIFIER)
+   string( MAKE_C_IDENTIFIER "${FRAMEWORK_NAME}" FRAMEWORK_IDENTIFIER)
+endif()
+if( NOT FRAMEWORK_UPCASE_IDENTIFIER)
+   string( TOUPPER "${FRAMEWORK_IDENTIFIER}" FRAMEWORK_UPCASE_IDENTIFIER)
+endif()
+if( NOT FRAMEWORK_DOWNCASE_IDENTIFIER)
+   string( TOLOWER "${FRAMEWORK_IDENTIFIER}" FRAMEWORK_DOWNCASE_IDENTIFIER)
 endif()
 
 if( NOT FRAMEWORK_FILES)

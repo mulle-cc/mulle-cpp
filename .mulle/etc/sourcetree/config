@@ -1,2 +1,4 @@
+craftinfo/xxHash;local;no-delete,no-header,no-link,no-share,no-subproject,no-update;CDD99B9D-7D01-4685-B1BA-88DC9915C558;;;;;
 MulleFoundation;tar;;1b729089-130f-4b90-a017-8f53ef5b39fe;${MULLE_FOUNDATION_URL:-https://github.com/MulleFoundation/MulleFoundation/archive/${MULLE_BRANCH}.tar.gz};${MULLE_FOUNDATION_BRANCH:-latest};;;
 MulleFoundation-startup;tar;no-dynamic-link,no-header,no-intermediate-link;5bbc1831-09cd-4801-8a18-922ff85eff44;${MULLE_FOUNDATION_STARTUP_URL:-https://github.com/MulleFoundation/MulleFoundation-startup/archive/${MULLE_BRANCH}.tar.gz};${MULLE_FOUNDATION_STARTUP_BRANCH:-latest};;;
+xxHash;${XXHASH_NODETYPE:-git};no-all-load,no-import;9FB94493-456F-433E-B752-25516E038C79;${XXHASH_URL:-https://github.com/Cyan4973/xxHash};${XXHASH_BRANCH};;;include=xxhash/xxhash.h

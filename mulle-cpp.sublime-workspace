@@ -4,16 +4,76 @@
 		"selected_items":
 		[
 			[
+				"lexe",
+				"lexer-types.h"
+			],
+			[
+				"ran",
+				"ranges\t(lexer-file.h)"
+			],
+			[
+				"lex",
+				"lexer_rangearray\t(lexer-range.h)"
+			],
+			[
+				"lexer16_",
+				"lexer_file16_allocate_token\t(lexer-file.h)"
+			],
+			[
+				"uint",
+				"uintptr_t\tabc"
+			],
+			[
+				"mulle-s",
+				"mulle-struct-array.h"
+			],
+			[
+				"lexer_",
+				"lexer_state\tabc"
+			],
+			[
+				"mulle_structarray_get",
+				"mulle_structarray_get_count\t(mulle-struct-array.h)"
+			],
+			[
+				"mulle_structarray_",
+				"mulle_structarray_reserve\t(mulle-struct-array.h)"
+			],
+			[
+				"_",
+				"_sentinel"
+			],
+			[
+				"_s",
+				"_sizeof_item\tabc"
+			],
+			[
+				"_item",
+				"_item_size\t(MulleCppFile+Lexer.h)"
+			],
+			[
+				"toke",
+				"token_index\tabc"
+			],
+			[
+				"tok",
+				"token_size\tabc"
+			],
+			[
+				"es",
+				"estimate_n_tokens\tabc"
+			],
+			[
+				"lexer_r",
+				"lexer_range\tabc"
+			],
+			[
 				"s",
 				"s_curr\tuint8_t * s_curr"
 			],
 			[
 				"parse_c",
 				"parse_cr_lf_slow\tvoid parse_cr_lf_slow(struct parser *p, int c)"
-			],
-			[
-				"es",
-				"escape_invalid\tenum escape_character_type escape_invalid"
 			],
 			[
 				"metho",
@@ -276,10 +336,6 @@
 				"singletonInstance"
 			],
 			[
-				"_",
-				"_MulleObjCSingletonCreate"
-			],
-			[
 				"_mulle_objc_object_in",
 				"_mulle_objc_object_infiniteretain_noatomic"
 			],
@@ -458,68 +514,36 @@
 			[
 				"C_RESE",
 				"C_RESET_BOLD"
-			],
-			[
-				"UP",
-				"OPTION_UPGRADE"
-			],
-			[
-				"MULL",
-				"MULLE_EXECUTABLE_NAME"
-			],
-			[
-				"MULLE_EXC",
-				"MULLE_EXECUTABLE_NAME"
-			],
-			[
-				"OP",
-				"OPTION_FILE"
-			],
-			[
-				"sed",
-				"sed_escaped_key"
-			],
-			[
-				"SOU",
-				"SOURCETREE_FIX_FILE"
-			],
-			[
-				"MULLE_SD",
-				"MULLE_SDE_INSTALLED_EXTENSIONS"
-			],
-			[
-				"OPTION",
-				"OPTION_RECURSE"
-			],
-			[
-				"mulle-env",
-				"mulle-env-bash-completion"
-			],
-			[
-				"MULLE_V",
-				"MULLE_VIRTUAL_ROOT\t(mulle-env)"
-			],
-			[
-				"DEF",
-				"DEFAULT_IFS\t(mulle-env)"
-			],
-			[
-				"OPT",
-				"OPTION_TYPE"
-			],
-			[
-				"fetch_plug",
-				"fetch_plugin_load_all\t(mulle-fetch-plugin.sh)"
-			],
-			[
-				"log_",
-				"log_error"
 			]
 		]
 	},
-	"build_system": "",
+	"build_system": "Packages/User/mulle-sde.sublime-build",
 	"build_system_choices":
 	[
+		[
+			[
+				[
+					"Packages/C++/C++ Single File.sublime-build",
+					""
+				],
+				[
+					"Packages/C++/C++ Single File.sublime-build",
+					"Run"
+				],
+				[
+					"Packages/User/make-clang.sublime-build",
+					""
+				],
+				[
+					"Packages/User/mulle-sde.sublime-build",
+					""
+				]
+			],
+			[
+				"Packages/User/mulle-sde.sublime-build",
+				""
+			]
+		]
 	],
 	"build_varint": "",
 	"command_palette":
@@ -567,6 +591,22 @@
 	},
 	"file_history":
 	[
+		"/home/src/srcM/mulle-cpp/src/lexer-filetoken.h",
+		"/home/src/srcM/mulle-cpp/src/lexer-filerange.h",
+		"/home/src/srcM/mulle-cpp/src/lexer.c",
+		"/home/src/srcM/mulle-cpp/src/MulleCppFile+Lexer.m",
+		"/home/src/srcM/mulle-cpp/src/lexer.h",
+		"/home/src/srcM/mulle-cpp/src/lexer-token.h",
+		"/home/src/srcM/mulle-cpp/src/MulleCppFile+Lexer.h",
+		"/home/src/srcM/mulle-cpp-experiment/src/lexer-file.h",
+		"/home/src/srcM/mulle-cpp/src/lexer-file.c",
+		"/home/src/srcM/mulle-cpp/src/lexer-range.h",
+		"/home/src/srcM/mulle-cpp/home/src/srcM/mulle-cpp/dependency/include/mulle-container/mulle-structarray.h",
+		"/home/src/srcM/mulle-cpp/src/lexer-file.h",
+		"/home/src/srcM/mulle-cpp/src/MulleCppTokenScanner.m",
+		"/home/src/srcM/mulle-cpp/src/MulleCppTokenPrinter.m",
+		"/home/src/srcM/mulle-cpp-experiment/src/MulleCppFile+Lexer.m",
+		"/home/src/srcM/mulle-cpp-experiment/src/MulleCppFile+Lexer.h",
 		"/Volumes/Source/srcM/mulle-cpp/research/hasbyte.c",
 		"/Volumes/Source/srcM/mulle-cpp/research/lt.c",
 		"/Volumes/Source/srcM/mulle-cpp/research/Makefile",
@@ -678,27 +718,11 @@
 		"/Volumes/Source/srcO/mulle-objc/mulle-objc-runtime/src/mulle-objc-class-struct.h",
 		"/Volumes/Source/srcO/mulle-objc/mulle-objc-list/src/mulle-objc-list.h",
 		"/Volumes/Source/srcO/mulle-objc/mulle-objc-runtime-startup/CMakeLists.txt",
-		"/Volumes/Source/srcO/mulle-objc/mulle-objc-startup/README.md",
-		"/Volumes/Source/srcO/mulle-objc/mulle-objc-compat/src/runtime.h",
-		"/Volumes/Source/srcO/mulle-objc/mulle-objc-runtime/src/mulle-objc-runtime-startup.c",
-		"/home/src/srcO/mulle-objc/mulle-objc-runtime/test/demo/demo1.c",
-		"/home/src/srcO/mulle-objc/mulle-objc-runtime/test/demo/demo2.c",
-		"/home/src/srcO/mulle-objc/mulle-objc-runtime/test/c/functionpointer/print.c",
-		"/home/src/srcO/mulle-objc/MulleObjC/src/mulle-objc-startup-private.inc",
-		"/home/src/srcO/mulle-objc/mulle-objc-runtime/src/mulle-objc-runtime-startup.c",
-		"/home/src/srcO/mulle-objc/mulle-objc-runtime/test/c/struct/call.c",
-		"/Volumes/Source/srcC/hdt_master/Frameworks/HDTOF/HDTOF.fproj/EOInterface.subproj/Associations.subproj/OFTableViewAssociation.m",
-		"/Volumes/Source/srcO/mulle-objc/MulleObjC/src/protocol/NSContainer.h",
-		"/Volumes/Source/srcO/mulle-objc/MulleObjC/src/class/NSInvocation.m",
-		"/Volumes/Source/srcO/mulle-objc/mulle-objc-runtime/src/debug/mulle-objc-html.c",
-		"/Volumes/Source/srcO/mulle-objc/mulle-objc-developer/dox/RELEASEPLAN.md",
-		"/Volumes/Source/srcO/mulle-objc/mulle-objc-developer/src/mulle-objc/objc-cmake/environment",
-		"/home/src/srcO/REPOS",
-		"/Volumes/Source/srcO/mulle-objc/mulle-objc-compat/src/mulle-objc-compat.h"
+		"/Volumes/Source/srcO/mulle-objc/mulle-objc-startup/README.md"
 	],
 	"find":
 	{
-		"height": 39.0
+		"height": 49.0
 	},
 	"find_in_files":
 	{
@@ -713,6 +737,29 @@
 		"case_sensitive": true,
 		"find_history":
 		[
+			"lexer_callback",
+			"identifier",
+			"lexer_rangeenumerator",
+			"file_start",
+			"token.file_",
+			"file_end",
+			"file_start",
+			".env",
+			"long",
+			"persistable",
+			"lexer_range",
+			"lexer_token",
+			"parser",
+			"range",
+			"struct mulle_range",
+			"_ranges",
+			"lexer",
+			"rangearray",
+			"lexer_",
+			"lexer_extended_opcode",
+			"lexer_ampersand_ampersand",
+			"lexer_rangeenumerator_done",
+			"lexer_rangeenumerator_next",
 			"r_find_extension_in_searchpath",
 			"XXH3_64bits_update",
 			"XXH3_acc_64bits",
@@ -771,6 +818,19 @@
 		"regex": false,
 		"replace_history":
 		[
+			"file_",
+			"token.file_",
+			"file",
+			"lexer_persistablerange",
+			"lexer_persistabletoken",
+			"lexer",
+			"item",
+			"void",
+			"_items",
+			"mulle",
+			"structarray",
+			"struct",
+			"mulle_",
 			"lexer_exclamation_eq",
 			"parser_go_fast_if_possible",
 			"parser_autoselect_mode",
@@ -795,7 +855,7 @@
 		"reverse": false,
 		"show_context": false,
 		"use_buffer2": true,
-		"whole_word": true,
+		"whole_word": false,
 		"wrap": true
 	},
 	"incremental_find":
@@ -837,6 +897,10 @@
 	{
 		"height": 144.0
 	},
+	"output.exec":
+	{
+		"height": 436.0
+	},
 	"output.find_results":
 	{
 		"height": 124.0
@@ -844,7 +908,7 @@
 	"pinned_build_system": "",
 	"replace":
 	{
-		"height": 92.0
+		"height": 90.0
 	},
 	"save_all_on_build": true,
 	"select_file":
@@ -973,7 +1037,7 @@
 	"show_open_files": true,
 	"show_tabs": true,
 	"side_bar_visible": true,
-	"side_bar_width": 387.0,
+	"side_bar_width": 692.0,
 	"status_bar_visible": true,
 	"template_settings":
 	{

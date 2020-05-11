@@ -5,13 +5,12 @@
 #include "version.h"
 
 #import "MulleCpp.h"
-#import "MulleCppFile.h"
-#import "MulleCppFile+Lexer.h"
+#import "MulleCpp+Lexer.h"
 #import "MulleCppTokenPrinter.h"
 #import "MulleCppTokenScanner.h"
 
-
 #include <stdarg.h>
+
 
 // it's C
 static void  usage( char *format, ...)
@@ -26,18 +25,13 @@ static void  usage( char *format, ...)
    }
 
    fprintf( stderr, "usage: mulle-cpp [options] <-|filename>\n"
-"\n"
 "Options:\n"
-"   --comment-tokens    : parse comments into the AST\n"
-"   --debug-tokens      : emit cpp tokens to stdout\n"
-"   --debug-tokenstream : read emitted cpp tokens back and produce source file\n"
-"   --dump-all          : dump internal state\n"
 "\n");
    exit( 1);
 }
 
-@implementation MulleCpp( ArgumentParsing)
 
+@implementation MulleCpp( ArgumentParsing)
 
 static char  *_get_identifier_from_rest_or_next_argument( char *s,
                                                           int *i,
@@ -127,14 +121,6 @@ static NSString  *get_identifier_from_rest_or_next_argument( char *s,
 }
 
 
-NSUInteger  parse_comments_options( char *s)
-{
-   if( ! strcmp( s, "comment-tokens"))
-      return( MulleCppProduceCommentTokens);
-   return( 0);
-}
-
-
 NSUInteger  parse_debug_options( char *s)
 {
    if( ! strcmp( s, "debug-tokens"))
@@ -167,7 +153,6 @@ NSUInteger  parse_dump_options( char *s)
       return( ~0);
    return( 0);
 }
-
 
 
 - (int) handleIncludeOptionsWithIndex:(int) i
@@ -242,19 +227,16 @@ NSUInteger  parse_dump_options( char *s)
 
 int  main( int argc, char *argv[])
 {
-   MulleCpp        *cpp;
-   MulleCppFile    *file;
-   NSData          *data;
-   int             i;
-   NSUInteger      dumpOptions;
-   NSUInteger      debugOptions;
-   NSUInteger      commentsOptions;
-   NSUInteger      value;
-   char            *s;
-   NSString        *input;
-   NSFileManager   *manager;
+   MulleCpp     *cpp;
+   NSData       *data;
+   int          i;
+   NSUInteger   dumpOptions;
+   NSUInteger   debugOptions;
+   NSUInteger   value;
+   char         *s;
+   NSString     *input;
 
-   cpp          = [[MulleCpp new] autorelease];
+   cpp          = [MulleCpp object];
    dumpOptions  = 0;
    debugOptions = 0;
    i            = 0;
@@ -272,14 +254,6 @@ int  main( int argc, char *argv[])
          {
          case '\0' :
             goto done;
-
-         case 'c' :
-            if( s[ 1] == 'o')
-            {
-               commentsOptions = parse_comments_options( s);
-               continue;
-            }
-            break;
 
          case 'd' :
             if( s[ 1] == 'u')
@@ -366,17 +340,14 @@ done:
    if( i != argc - 1)
       usage( NULL);
 
-   manager = [NSFileManager defaultManager];
-   input   = [manager stringWithFileSystemRepresentation:argv[ i]
-                                                  length:strlen( argv[ i])];
-
-   file = [[[MulleCppFile alloc] initWithPath:input] autorelease];
-   if( ! file)
+   input = [[NSFileManager defaultManager] stringWithFileSystemRepresentation:argv[ i]
+                                                                       length:strlen( argv[ i])];
+   data  = [NSData dataWithContentsOfMappedFile:input];
+   if( ! data)
+   {
+      fprintf( stderr, "file \"%s\" not found\n", argv[ i]);
       exit( 1);
-   [file setConservingComments:(MulleCppProduceCommentTokens & commentsOptions) ? YES : NO];
-
-   if( debugOptions & MulleCppDebugTokenstream)
-      return( [MulleCppTokenScanner scanTokenStream:[file data]]);
+   }
 
    if( debugOptions & MulleCppDebugTokens)
    {
@@ -384,8 +355,9 @@ done:
       [cpp setAction:@selector( printToken:)];
    }
 
-   [cpp setSourceFile:file];
-   [file setCpp:cpp];
-   [file lexData];
+   if( debugOptions & MulleCppDebugTokenstream)
+      return( [MulleCppTokenScanner scanTokenStream:data]);
+   [cpp lexData:data];
+
    return( 0);
 }

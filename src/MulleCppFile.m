@@ -1,5 +1,7 @@
 #import "MulleCppFile.h"
 
+#import "MulleCpp.h"
+
 #import "import-private.h"
 
 
@@ -36,6 +38,5 @@
 {
    return( _data);
 }
-
 
 @end

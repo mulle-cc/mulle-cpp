@@ -12,13 +12,22 @@
 #ifndef _mulle_cpp_include_h__
 #define _mulle_cpp_include_h__
 
-// How to tweak the following xxHash #include
-//    remove:          `mulle-sourcetree mark xxHash no-header`
-//    rename:          `mulle-sourcetree mark xxHash set include whatever.h`
-//    toggle #import:  `mulle-sourcetree mark xxHash [no-]import`
-//    toggle public:   `mulle-sourcetree mark xxHash [no-]public`
-//    toggle optional: `mulle-sourcetree mark xxHash [no-]require`
-//    remove for os:   `mulle-sourcetree mark xxHash no-os-<osname>`
-# include <xxHash/xxHash.h>   // xxHash
+// How to tweak the following xxhash #include
+//    remove:          `mulle-sourcetree mark xxhash no-header`
+//    rename:          `mulle-sourcetree mark xxhash set include whatever.h`
+//    toggle #import:  `mulle-sourcetree mark xxhash [no-]import`
+//    toggle public:   `mulle-sourcetree mark xxhash [no-]public`
+//    toggle optional: `mulle-sourcetree mark xxhash [no-]require`
+//    remove for os:   `mulle-sourcetree mark xxhash no-os-<osname>`
+# include <xxhash/xxhash.h>   // xxhash
+
+// How to tweak the following mulle-container #include
+//    remove:          `mulle-sourcetree mark mulle-container no-header`
+//    rename:          `mulle-sourcetree mark mulle-container set include whatever.h`
+//    toggle #import:  `mulle-sourcetree mark mulle-container [no-]import`
+//    toggle public:   `mulle-sourcetree mark mulle-container [no-]public`
+//    toggle optional: `mulle-sourcetree mark mulle-container [no-]require`
+//    remove for os:   `mulle-sourcetree mark mulle-container no-os-<osname>`
+# include <mulle-container/mulle-container.h>   // mulle-container
 
 #endif

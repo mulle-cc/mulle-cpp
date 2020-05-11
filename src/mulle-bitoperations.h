@@ -205,41 +205,43 @@ static inline int  mulle_uint32_index80nozero_branch( uint32_t v)
 #endif
 
    assert( 0);
+   return( 0);
 }
 
 
 static inline int  mulle_uint64_index80nozero_branch( uint64_t v)
 {
-    // intel little endian
+   // intel little endian
 #if __BYTE_ORDER == __LITTLE_ENDIAN
-    switch( v)
-    {
-    case 0x8000000000000000ULL : return( 7);
-    case   0x80000000000000ULL : return( 6);
-    case     0x800000000000ULL : return( 5);
-    case       0x8000000000ULL : return( 4);
+   switch( v)
+   {
+   case 0x8000000000000000ULL : return( 7);
+   case   0x80000000000000ULL : return( 6);
+   case     0x800000000000ULL : return( 5);
+   case       0x8000000000ULL : return( 4);
 
-    case         0x80000000ULL : return( 3);
-    case           0x800000ULL : return( 2);
-    case             0x8000ULL : return( 1);
-    case               0x80ULL : return( 0);
-    }
+   case         0x80000000ULL : return( 3);
+   case           0x800000ULL : return( 2);
+   case             0x8000ULL : return( 1);
+   case               0x80ULL : return( 0);
+   }
 #else
-    switch( v)
-    {
-    case 0x8000000000000000ULL : return( 0);
-    case   0x80000000000000ULL : return( 1);
-    case     0x800000000000ULL : return( 2);
-    case       0x8000000000ULL : return( 3);
+   switch( v)
+   {
+   case 0x8000000000000000ULL : return( 0);
+   case   0x80000000000000ULL : return( 1);
+   case     0x800000000000ULL : return( 2);
+   case       0x8000000000ULL : return( 3);
 
-    case         0x80000000ULL : return( 4);
-    case           0x800000ULL : return( 5);
-    case             0x8000ULL : return( 6);
-    case               0x80ULL : return( 7);
-    }
+   case         0x80000000ULL : return( 4);
+   case           0x800000ULL : return( 5);
+   case             0x8000ULL : return( 6);
+   case               0x80ULL : return( 7);
+   }
 #endif
 
-    assert( 0);
+   assert( 0);
+   return( 0);
 }
 
 
@@ -260,19 +262,19 @@ static inline int  mulle_uint32_lastnozeroindex_shift( uint32_t v)
     assert( v);
 
 #if __BYTE_ORDER == __LITTLE_ENDIAN
-    pos  = 0;
-    pos += (v >>= 8) != 0;
-    pos += (v >>= 8) != 0;
-    pos += (v >>= 8) != 0;
-    pos += (v >>= 8) != 0;
+   pos  = 0;
+   pos += (v >>= 8) != 0;
+   pos += (v >>= 8) != 0;
+   pos += (v >>= 8) != 0;
+   pos += (v >>= 8) != 0;
 #else
-    pos  = 3;
-    pos -= (v >>= 8) != 0;
-    pos -= (v >>= 8) != 0;
-    pos -= (v >>= 8) != 0;
-    pos -= (v >>= 8) != 0;
+   pos  = 3;
+   pos -= (v >>= 8) != 0;
+   pos -= (v >>= 8) != 0;
+   pos -= (v >>= 8) != 0;
+   pos -= (v >>= 8) != 0;
 #endif
-    return( pos);
+   return( pos);
 }
 
 

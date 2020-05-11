@@ -1,8 +1,8 @@
-#include <stdint.h>
-#include <stdalign.h>
-#include "mulle-c-escapes.h"
 
 
+#ifndef mulle_bitoperations_h__
+# error "#include mulle_bitoperations.h before lexer-private.h"
+#endif
 /*
  *
  */
@@ -74,20 +74,20 @@ static inline void   *mulle_uintptr_next_aligned_pointer( void *p)
 /*
  *
  */
-static inline int   peek_slow( struct lexer *p)
+static inline int   lexer_peek_slow( struct lexer *p)
 {
-   if( p->s_curr >= p->token.file_end)
+   if( p->s_curr >= p->file_end)
       return( -1);
    return( *p->s_curr);
 }
 
 
-static inline int   peek_ahead_slow( struct lexer *p)
+static inline int   lexer_peek_ahead_slow( struct lexer *p)
 {
    uint8_t   *next;
 
    next = &p->s_curr[ 1];
-   if( next >= p->token.file_end)
+   if( next >= p->file_end)
       return( -1);
    return( *next);
 }

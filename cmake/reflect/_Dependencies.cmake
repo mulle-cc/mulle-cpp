@@ -177,44 +177,44 @@ endif()
 
 
 #
-# Generated from sourcetree: xxHash;no-all-load,no-import;
-# Disable with: `mulle-sourcetree mark xxHash no-link`
+# Generated from sourcetree: xxhash;no-all-load,no-import;
+# Disable with: `mulle-sourcetree mark xxhash no-link`
 #
-if( NOT XX_HASH_LIBRARY)
-   find_library( XX_HASH_LIBRARY NAMES ${CMAKE_STATIC_LIBRARY_PREFIX}xxHash${CMAKE_STATIC_LIBRARY_SUFFIX} xxHash NO_CMAKE_SYSTEM_PATH NO_SYSTEM_ENVIRONMENT_PATH)
-   message( STATUS "XX_HASH_LIBRARY is ${XX_HASH_LIBRARY}")
+if( NOT XXHASH_LIBRARY)
+   find_library( XXHASH_LIBRARY NAMES ${CMAKE_STATIC_LIBRARY_PREFIX}xxhash${CMAKE_STATIC_LIBRARY_SUFFIX} xxhash NO_CMAKE_SYSTEM_PATH NO_SYSTEM_ENVIRONMENT_PATH)
+   message( STATUS "XXHASH_LIBRARY is ${XXHASH_LIBRARY}")
    #
    # The order looks ascending, but due to the way this file is read
    # it ends up being descending, which is what we need.
    #
-   if( XX_HASH_LIBRARY)
+   if( XXHASH_LIBRARY)
       #
-      # Add XX_HASH_LIBRARY to DEPENDENCY_LIBRARIES list.
-      # Disable with: `mulle-sourcetree mark xxHash no-cmakeadd`
+      # Add XXHASH_LIBRARY to DEPENDENCY_LIBRARIES list.
+      # Disable with: `mulle-sourcetree mark xxhash no-cmakeadd`
       #
       set( DEPENDENCY_LIBRARIES
          ${DEPENDENCY_LIBRARIES}
-         ${XX_HASH_LIBRARY}
+         ${XXHASH_LIBRARY}
          CACHE INTERNAL "need to cache this"
       )
       #
       # Inherit ObjC loader and link dependency info.
-      # Disable with: `mulle-sourcetree mark xxHash no-cmakeinherit`
+      # Disable with: `mulle-sourcetree mark xxhash no-cmakeinherit`
       #
       # // temporarily expand CMAKE_MODULE_PATH
-      get_filename_component( _TMP_XX_HASH_ROOT "${XX_HASH_LIBRARY}" DIRECTORY)
-      get_filename_component( _TMP_XX_HASH_ROOT "${_TMP_XX_HASH_ROOT}" DIRECTORY)
+      get_filename_component( _TMP_XXHASH_ROOT "${XXHASH_LIBRARY}" DIRECTORY)
+      get_filename_component( _TMP_XXHASH_ROOT "${_TMP_XXHASH_ROOT}" DIRECTORY)
       #
       #
       # Search for "DependenciesAndLibraries.cmake" to include.
-      # Disable with: `mulle-sourcetree mark xxHash no-cmakedependency`
+      # Disable with: `mulle-sourcetree mark xxhash no-cmakedependency`
       #
-      foreach( _TMP_XX_HASH_NAME "xxHash")
-         set( _TMP_XX_HASH_DIR "${_TMP_XX_HASH_ROOT}/include/${_TMP_XX_HASH_NAME}/cmake")
+      foreach( _TMP_XXHASH_NAME "xxhash")
+         set( _TMP_XXHASH_DIR "${_TMP_XXHASH_ROOT}/include/${_TMP_XXHASH_NAME}/cmake")
          # use explicit path to avoid "surprises"
-         if( EXISTS "${_TMP_XX_HASH_DIR}/DependenciesAndLibraries.cmake")
-            unset( XX_HASH_DEFINITIONS)
-            list( INSERT CMAKE_MODULE_PATH 0 "${_TMP_XX_HASH_DIR}")
+         if( EXISTS "${_TMP_XXHASH_DIR}/DependenciesAndLibraries.cmake")
+            unset( XXHASH_DEFINITIONS)
+            list( INSERT CMAKE_MODULE_PATH 0 "${_TMP_XXHASH_DIR}")
             # we only want top level INHERIT_OBJC_LOADERS, so disable them
             if( NOT NO_INHERIT_OBJC_LOADERS)
                set( NO_INHERIT_OBJC_LOADERS OFF)
@@ -222,23 +222,91 @@ if( NOT XX_HASH_LIBRARY)
             list( APPEND _TMP_INHERIT_OBJC_LOADERS ${NO_INHERIT_OBJC_LOADERS})
             set( NO_INHERIT_OBJC_LOADERS ON)
             #
-            include( "${_TMP_XX_HASH_DIR}/DependenciesAndLibraries.cmake")
+            include( "${_TMP_XXHASH_DIR}/DependenciesAndLibraries.cmake")
             #
             list( GET _TMP_INHERIT_OBJC_LOADERS -1 NO_INHERIT_OBJC_LOADERS)
             list( REMOVE_AT _TMP_INHERIT_OBJC_LOADERS -1)
             #
-            list( REMOVE_ITEM CMAKE_MODULE_PATH "${_TMP_XX_HASH_DIR}")
+            list( REMOVE_ITEM CMAKE_MODULE_PATH "${_TMP_XXHASH_DIR}")
             set( INHERITED_DEFINITIONS
                ${INHERITED_DEFINITIONS}
-               ${XX_HASH_DEFINITIONS}
+               ${XXHASH_DEFINITIONS}
                CACHE INTERNAL "need to cache this"
             )
             break()
          else()
-            message( STATUS "${_TMP_XX_HASH_DIR}/DependenciesAndLibraries.cmake not found")
+            message( STATUS "${_TMP_XXHASH_DIR}/DependenciesAndLibraries.cmake not found")
          endif()
       endforeach()
    else()
-      message( FATAL_ERROR "XX_HASH_LIBRARY was not found")
+      message( FATAL_ERROR "XXHASH_LIBRARY was not found")
+   endif()
+endif()
+
+
+#
+# Generated from sourcetree: mulle-container;no-all-load,no-import,no-singlephase;
+# Disable with: `mulle-sourcetree mark mulle-container no-link`
+#
+if( NOT MULLE_CONTAINER_LIBRARY)
+   find_library( MULLE_CONTAINER_LIBRARY NAMES ${CMAKE_STATIC_LIBRARY_PREFIX}mulle-container${CMAKE_STATIC_LIBRARY_SUFFIX} mulle-container NO_CMAKE_SYSTEM_PATH NO_SYSTEM_ENVIRONMENT_PATH)
+   message( STATUS "MULLE_CONTAINER_LIBRARY is ${MULLE_CONTAINER_LIBRARY}")
+   #
+   # The order looks ascending, but due to the way this file is read
+   # it ends up being descending, which is what we need.
+   #
+   if( MULLE_CONTAINER_LIBRARY)
+      #
+      # Add MULLE_CONTAINER_LIBRARY to DEPENDENCY_LIBRARIES list.
+      # Disable with: `mulle-sourcetree mark mulle-container no-cmakeadd`
+      #
+      set( DEPENDENCY_LIBRARIES
+         ${DEPENDENCY_LIBRARIES}
+         ${MULLE_CONTAINER_LIBRARY}
+         CACHE INTERNAL "need to cache this"
+      )
+      #
+      # Inherit ObjC loader and link dependency info.
+      # Disable with: `mulle-sourcetree mark mulle-container no-cmakeinherit`
+      #
+      # // temporarily expand CMAKE_MODULE_PATH
+      get_filename_component( _TMP_MULLE_CONTAINER_ROOT "${MULLE_CONTAINER_LIBRARY}" DIRECTORY)
+      get_filename_component( _TMP_MULLE_CONTAINER_ROOT "${_TMP_MULLE_CONTAINER_ROOT}" DIRECTORY)
+      #
+      #
+      # Search for "DependenciesAndLibraries.cmake" to include.
+      # Disable with: `mulle-sourcetree mark mulle-container no-cmakedependency`
+      #
+      foreach( _TMP_MULLE_CONTAINER_NAME "mulle-container")
+         set( _TMP_MULLE_CONTAINER_DIR "${_TMP_MULLE_CONTAINER_ROOT}/include/${_TMP_MULLE_CONTAINER_NAME}/cmake")
+         # use explicit path to avoid "surprises"
+         if( EXISTS "${_TMP_MULLE_CONTAINER_DIR}/DependenciesAndLibraries.cmake")
+            unset( MULLE_CONTAINER_DEFINITIONS)
+            list( INSERT CMAKE_MODULE_PATH 0 "${_TMP_MULLE_CONTAINER_DIR}")
+            # we only want top level INHERIT_OBJC_LOADERS, so disable them
+            if( NOT NO_INHERIT_OBJC_LOADERS)
+               set( NO_INHERIT_OBJC_LOADERS OFF)
+            endif()
+            list( APPEND _TMP_INHERIT_OBJC_LOADERS ${NO_INHERIT_OBJC_LOADERS})
+            set( NO_INHERIT_OBJC_LOADERS ON)
+            #
+            include( "${_TMP_MULLE_CONTAINER_DIR}/DependenciesAndLibraries.cmake")
+            #
+            list( GET _TMP_INHERIT_OBJC_LOADERS -1 NO_INHERIT_OBJC_LOADERS)
+            list( REMOVE_AT _TMP_INHERIT_OBJC_LOADERS -1)
+            #
+            list( REMOVE_ITEM CMAKE_MODULE_PATH "${_TMP_MULLE_CONTAINER_DIR}")
+            set( INHERITED_DEFINITIONS
+               ${INHERITED_DEFINITIONS}
+               ${MULLE_CONTAINER_DEFINITIONS}
+               CACHE INTERNAL "need to cache this"
+            )
+            break()
+         else()
+            message( STATUS "${_TMP_MULLE_CONTAINER_DIR}/DependenciesAndLibraries.cmake not found")
+         endif()
+      endforeach()
+   else()
+      message( FATAL_ERROR "MULLE_CONTAINER_LIBRARY was not found")
    endif()
 endif()

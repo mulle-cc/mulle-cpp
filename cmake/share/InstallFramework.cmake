@@ -13,8 +13,6 @@ if( LINK_PHASE)
 
    include( PreInstallFramework OPTIONAL)
 
-   include( InstallRpath OPTIONAL)
-
    install( TARGETS ${INSTALL_FRAMEWORK_TARGETS} DESTINATION "Frameworks")
 
    include( PreInstallFramework OPTIONAL)

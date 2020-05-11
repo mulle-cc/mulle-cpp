@@ -13,8 +13,6 @@ if( LINK_PHASE)
 
    include( PreInstallLibrary OPTIONAL)
 
-   include( InstallRpath OPTIONAL)
-
    install( TARGETS ${INSTALL_LIBRARY_TARGETS} DESTINATION "lib")
    foreach( TMP_NAME ${INSTALL_LIBRARY_TARGETS})
       string( MAKE_C_IDENTIFIER "${TMP_NAME}" TMP_IDENTIFIER)

@@ -35,6 +35,8 @@ if( NOT LIBRARY_SOURCES)
    message( FATAL_ERROR "There are no sources to compile for library ${LIBRARY_NAME}. Did mulle-sde update run yet ?")
 endif()
 
+include( InstallRpath OPTIONAL)
+
 # Libraries are built in two stages:
 #
 # In the first step the PROJECT_FILES are compiled.

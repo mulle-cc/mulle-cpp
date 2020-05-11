@@ -50,6 +50,7 @@ set( ALL_OBJECT_FILES
 
 set_property( TARGET "_1_${EXECUTABLE_NAME}" PROPERTY CXX_STANDARD 11)
 
+include( InstallRpath OPTIONAL)
 
 if( LINK_PHASE)
    add_executable( "${EXECUTABLE_NAME}"

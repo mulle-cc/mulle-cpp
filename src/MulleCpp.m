@@ -2,8 +2,6 @@
 
 #import "import-private.h"
 
-#import "MulleCppFile.h"
-
 #include "mulle-bitoperations.h"
 
 #include <stdalign.h>
@@ -17,8 +15,6 @@
    _sysroot         = @"";
 
    _definitions     = [NSMutableDictionary new];
-   _includedFiles   = [NSMutableDictionary new];
-   _importedFiles   = [NSMutableDictionary new];
 
    _builtinIncludes = [NSMutableArray new];
    _includes        = [NSMutableArray new];
@@ -31,10 +27,7 @@
 
 - (void) dealloc
 {
-   [_sourceFile release];
    [_definitions release];
-   [_includedFiles release];
-   [_importedFiles release];
    [super dealloc];
 }
 
@@ -42,7 +35,7 @@
 - (void) define:(NSString *) identifier
           value:(NSString *) value
 {
-   // on the command line this is harmless
+   // on the command line this is harmles
    [_definitions setObject:value
                     forKey:identifier];
 }
@@ -51,57 +44,6 @@
 - (void) undefine:(NSString *) identifier
 {
    [_definitions removeObjectForKey:identifier];
-}
-
-
-- (void) setSourceFile:(MulleCppFile *) file
-{
-   assert( ! _sourceFile);
-   _sourceFile = [file retain];
-}
-
-
-- (MulleCppFile *) includeFileAtPath:(NSString *) path
-{
-   MulleCppFile   *file;
-
-   file = [_includedFiles objectForKey:path];
-   if( ! file)
-   {
-      file = [[[MulleCppFile alloc] initWithPath:path] autorelease];
-      [_includedFiles setObject:file
-                        forKey:path];
-   }
-   return( file);
-}
-
-
-- (MulleCppFile *) importFileAtPath:(NSString *) path
-{
-   MulleCppFile   *file;
-
-   file = [_importedFiles objectForKey:path];
-   if( file)
-      return( nil);
-
-   file = [[[MulleCppFile alloc] initWithPath:path] autorelease];
-   [_importedFiles setObject:file
-                      forKey:path];
-   return( file);
-}
-
-
-- (void) pragmaOnceFile:(MulleCppFile *) file
-{
-   NSString  *path;
-
-   path = [file path];
-   if( [_includedFiles objectForKey:path])
-   {
-      [_importedFiles setObject:file
-                         forKey:path];
-      [_includedFiles removeObjectForKey:path];
-   }
 }
 
 

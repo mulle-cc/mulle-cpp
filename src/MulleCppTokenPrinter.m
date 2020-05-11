@@ -2,6 +2,10 @@
 
 #import "MulleCppFile+Lexer.h"
 
+#include "lexer-types.h"
+#include "lexer-range.h"
+#include "lexer-token.h"
+
 #include <ctype.h>
 
 
@@ -19,6 +23,7 @@ static char  *c_string_for_lexer_state( enum lexer_state   state)
    case characters        : return( "CHARACTERS");
    case number            : return( "NUMBER");
    case whitespace        : return( "WHITESPACE");
+   case cpp               : return( "PREPROCESS");
    case eof               : return( "EOF");
    case fatal             : return( "FATAL");
    }
@@ -26,7 +31,7 @@ static char  *c_string_for_lexer_state( enum lexer_state   state)
 }
 
 
-static void  print_as_cstring( uint8_t *s, int len)
+static void   print_as_cstring( uint8_t *s, int len)
 {
    uint8_t   *sentinel;
 
@@ -70,7 +75,7 @@ static void  print_as_cstring( uint8_t *s, int len)
 
    printf( "%s:", c_string_for_lexer_state( t->state));
    rover = lexer_rangearray_enumerate( &t->ranges);
-   while( (range = lexer_rangearrayenumerator_next( &rover)))
+   while( (range = _lexer_rangearrayenumerator_next( &rover)))
    {
       switch( t->state)
       {
@@ -83,6 +88,8 @@ static void  print_as_cstring( uint8_t *s, int len)
          print_as_cstring( range->start, (int) (range->end - range->start));
       }
    }
+   lexer_rangearrayenumerator_done( &rover);
+
    printf( "\n");
 }
 

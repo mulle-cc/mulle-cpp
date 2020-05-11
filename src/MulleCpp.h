@@ -3,12 +3,6 @@
 
 enum
 {
-   MulleCppProduceCommentTokens = 0x01
-};
-
-
-enum
-{
    MulleCppDebugTokens         = 0x01,
    MulleCppDebugTokenstream    = 0x02
 };
@@ -27,24 +21,20 @@ enum
 };
 
 
-@class MulleCppFile;
+enum MulleCppInputType
+{
+   MulleCppInputIsData,
+   MulleCppInputIsFileHandle
+};
 
-//
-// What desired is:
-//    Parse a source file. Get all the included files to grab needed
-//    types, inline functions, definitions etc.
-//    Create AST for include files
-//    Create a source AST.
-//    Traverse the source AST only (??) for rewriting code.
-//    Traverse the complete AST for producing C code.
-//    Output C code into stdout or a file, and pipe it into cc (or tcc)
+// The root object representing a preprocessor run.
+// Each preprocessed file is represented by MulleCppFile though.
 //
 @interface MulleCpp : NSObject
 {
-   NSMutableDictionary   *_definitions;
-   NSMutableDictionary   *_includedFiles;
-   NSMutableDictionary   *_importedFiles;   // also #pragma once
-   MulleCppFile          *_sourceFile;
+   NSMutableDictionary      *_definitions;
+   id                       _input;
+   enum MulleCppInputType   _inputType;
 }
 
 @property( retain, container) NSMutableArray    *includes;
@@ -69,14 +59,7 @@ enum
 - (void) dumpToFILE:(FILE *) fp
             options:(NSUInteger) options;
 
-- (void) setSourceFile:(MulleCppFile *) file;
-- (MulleCppFile *) includeFileAtPath:(NSString *) filepath;
-
-// may return nil, if already imported (or marked as pragma)
-- (MulleCppFile *) importFileAtPath:(NSString *) filepath;
-
-- (void) pragmaOnceFile:(MulleCppFile *) file;
-
 /* parse */
+
 
 @end

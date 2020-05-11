@@ -4,7 +4,8 @@
 @class MulleCpp;
 
 //
-// the input file and every header has it's own cpp containter
+// the input file and every header has it's own cpp container
+//
 @interface MulleCppFile : NSObject
 {
    NSData    *_data;

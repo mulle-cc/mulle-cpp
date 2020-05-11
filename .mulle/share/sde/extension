@@ -14,3 +14,5 @@ mulle-c/c-demo;extra
 mulle-objc/objc-demo;extra
 mulle-foundation/objc-demo;extra
 mulle-sde/sublime-text;extra
+mulle-sde/vscode-clang;extra
+mulle-sde/vscode;extra

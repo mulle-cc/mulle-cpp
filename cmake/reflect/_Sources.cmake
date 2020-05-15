@@ -6,13 +6,15 @@ if( MULLE_TRACE_INCLUDE)
 endif()
 
 set( SOURCES
-src/MulleCppFile+Lexer.m
 src/MulleCppFile.m
 src/MulleCpp+Lexer.m
+src/MulleCppSourceFile.m
+src/MulleCppTokenFile.m
 src/MulleCppTokenPrinter.m
 src/MulleCppTokenScanner.m
 src/MulleCpp.m
 src/lexer.c
 src/lexer-file.c
+src/lexer-filecomposer.c
 src/main.m
 )

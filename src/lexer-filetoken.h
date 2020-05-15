@@ -17,38 +17,25 @@
 //
 struct lexer_filetoken64
 {
-   union
-   {
-      lexer_opcode_t          opcode;
-      uint64_t                spacer;
-   };
-   uint64_t                   line;
-   struct lexer_filerange64   ranges;  // ns_range into
+   uint64_t         line;
+   uint64_t         n_ranges;
+   lexer_opcode_t   opcode;
 };
 
 
 struct lexer_filetoken32
 {
-   union
-   {
-      lexer_opcode_t          opcode;
-      uint32_t                spacer;
-   };
-   uint32_t                   line;
-   struct lexer_filerange32   ranges;  // ns_range into
+   uint32_t         line;
+   uint32_t         n_ranges;
+   lexer_opcode_t   opcode;
 };
 
 
 struct lexer_filetoken16
 {
-   union
-   {
-      lexer_opcode_t          opcode;
-      uint16_t                spacer;
-   };
-
-   uint16_t                   line;
-   struct lexer_filerange16   ranges;  // ns_range into
+   uint16_t         line;
+   uint16_t         n_ranges;
+   lexer_opcode_t   opcode;
 };
 
 

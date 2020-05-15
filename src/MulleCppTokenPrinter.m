@@ -1,7 +1,5 @@
 #import "MulleCppTokenPrinter.h"
 
-#import "MulleCppFile+Lexer.h"
-
 #include "lexer-types.h"
 #include "lexer-range.h"
 #include "lexer-token.h"

@@ -1,5 +1,8 @@
 #include "lexer.h"
 
+#include "lexer-filecomposer.h"
+#include "lexer-file.h"
+
 #include "mulle-bitoperations.h"
 #include "lexer-private.h"
 #include "mulle-c-escapes.h"
@@ -376,7 +379,8 @@ static enum lexer_state   grab_identifier_slow( struct lexer *p)
    int   d;
 
    assert( p->s_curr[ 0] == '_' || p->s_curr[ 0] == '$' ||
-           (p->s_curr[ 0]  >= '0' && p->s_curr[ 0] <= '9'));
+           (p->s_curr[ 0] >= 'a' && p->s_curr[ 0] <= 'z') ||
+           (p->s_curr[ 0] >= 'A' && p->s_curr[ 0] <= 'Z'));
 
    while( p->s_curr < p->file_end)
    {
@@ -733,13 +737,16 @@ int   lexer_loop( struct lexer *p)
    // run until we hit eof or fatal
    rval = setjmp( p->env);
    if( rval)
-   {
-      lexer_done( p);
       return( rval - 2);
-   }
 
-   // we parse "foo" // x\n like this:
-   //          0123456789abc
+   // we parse:
+   //
+   // 0123456789abc
+   // ----------------
+   // "foo" // x\n
+   // ---
+   // like this:
+   //
    // unknown -> string
    // 0-0 (ignored) (as its empty)
    // string -> unknown
@@ -757,7 +764,7 @@ int   lexer_loop( struct lexer *p)
       p->token.state = next_state;
       _lexer_token_start( &p->token, p->s_curr);
       assert( p->token.state >= unknown && p->token.state <= fatal);
-      next_state     = (*p->functions[ p->token.state])( p);
+      next_state = (*p->functions[ p->token.state])( p);
       if( _lexer_token_end( &p->token, p->s_curr))
          lexer_call_output( p);
    }
@@ -768,14 +775,17 @@ int   lexer_loop( struct lexer *p)
 /*
  *
  */
-void   lexer_init( struct lexer *p, void *s, uintptr_t length)
+void   lexer_init( struct lexer *p, mulle_utf8_t *s, uintptr_t length)
 {
    _lexer_token_init( &p->token, NULL);
 
    p->file_start = s;
-   p->file_end   = &((uint8_t *) s)[ length];
+   p->file_end   = &((mulle_utf8_t *) s)[ length];
    p->f_sentinel = (uintptr_t *) ((uintptr_t) p->file_end & ~(alignof( uintptr_t) - 1));
    p->s_curr     = s;
+
+   if( length)
+      p->token.line = 1;
 
    p->functions[ unknown]           = grab_unknown;
    p->functions[ multiline_comment] = grab_multiline_comment;
@@ -789,7 +799,6 @@ void   lexer_init( struct lexer *p, void *s, uintptr_t length)
    p->functions[ eof]               = reached_eof;
    p->functions[ fatal]             = reached_fatal;
 }
-
 
 void   lexer_done( struct lexer *p)
 {
@@ -811,4 +820,54 @@ uint64_t   _lexer_token_hash( struct lexer_token *t)
       XXH3_64bits_update( &state, range->start, range->end - range->start);
    lexer_rangearrayenumerator_done( &rover);
    return( XXH3_64bits_digest( &state));
+}
+
+
+#pragma mark - persistance
+
+int   lexer_write( struct lexer *l, char *filename)
+{
+   struct lexer_filecomposer  composer;
+   ptrdiff_t                  source_size;
+   struct lexer_fileheader    header;
+   int                        type;
+   int                        rval;
+
+   source_size = l->file_end - l->file_start;
+   type = 32;
+   if( source_size < 0x10000)
+      type = 16;
+   else
+      if( source_size >= 0x100000000L)
+         type = 64;
+
+   _lexer_filecomposer_init( &composer, source_size / 4, type, NULL);
+   _lexer_fileheader_init( &header, source_size, type, &composer);
+
+   rval = lexer_filecomposer_loop( &composer, l);
+   if( ! rval)
+      rval = lexer_filecomposer_write( &composer, &header, filename);
+
+   lexer_fileheader_done( &header);
+   lexer_filecomposer_done( &composer);
+
+   return( rval);
+}
+
+
+int   lexer_read( struct lexer *l, char *filename)
+{
+   struct lexer_file   *file;
+   int                 rval;
+
+   file = read_lexer_file( filename, NULL);
+   if( ! file)
+      return( -1);
+
+   // run until we hit eof or fatal
+   rval = setjmp( l->env);
+   if( rval)
+      return( rval - 2);
+
+   return( lexer_file_readloop( file, l));
 }

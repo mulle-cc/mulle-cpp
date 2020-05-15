@@ -1,9 +1,16 @@
 #import "MulleCpp.h"
 
+@class MulleCppSourceFile;
+@class MulleCppTokenFile;
+
 
 @interface MulleCpp( Lexer)
 
-// data is the input
-- (int) lexData:(NSData *) data;
+- (int) lexSourceFile:(MulleCppSourceFile *) file
+            tokenFile:(MulleCppTokenFile *) tokenFile;
+- (int) lexSourceFile:(MulleCppSourceFile *) file;
 
-@end
+- (int) lexSourceFile:(MulleCppSourceFile *) file
+  outputTokenFilePath:(NSString *) path;
+
+ @end

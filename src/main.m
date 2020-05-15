@@ -5,6 +5,8 @@
 #include "version.h"
 
 #import "MulleCpp.h"
+#import "MulleCppSourceFile.h"
+#import "MulleCppTokenFile.h"
 #import "MulleCpp+Lexer.h"
 #import "MulleCppTokenPrinter.h"
 #import "MulleCppTokenScanner.h"
@@ -22,10 +24,12 @@ static void  usage( char *format, ...)
       va_start( args, format);
       vfprintf( stderr, format, args);
       va_end( args);
+      fputc( '\n', stderr);
    }
 
    fprintf( stderr, "usage: mulle-cpp [options] <-|filename>\n"
 "Options:\n"
+"--write <file> : write token stream to disk\n"
 "\n");
    exit( 1);
 }
@@ -227,19 +231,24 @@ NSUInteger  parse_dump_options( char *s)
 
 int  main( int argc, char *argv[])
 {
-   MulleCpp     *cpp;
-   NSData       *data;
-   int          i;
-   NSUInteger   dumpOptions;
-   NSUInteger   debugOptions;
-   NSUInteger   value;
-   char         *s;
-   NSString     *input;
+   MulleCpp             *cpp;
+   MulleCppSourceFile   *sourceFile;
+   MulleCppTokenFile    *tokenFile;
+   NSData               *data;
+   int                  i;
+   NSUInteger           dumpOptions;
+   NSUInteger           debugOptions;
+   NSUInteger           value;
+   char                 *s;
+   NSString             *input;
+   NSString             *tokenOutputFile;
+   int                  rval;
 
-   cpp          = [MulleCpp object];
-   dumpOptions  = 0;
-   debugOptions = 0;
-   i            = 0;
+   cpp             = [MulleCpp object];
+   dumpOptions     = 0;
+   debugOptions    = 0;
+   i               = 0;
+   tokenOutputFile = nil;
 
    while( ++i < argc)
    {
@@ -276,8 +285,15 @@ int  main( int argc, char *argv[])
                }
             }
             break;
+
+         case 'w' :
+            if( ++i == argc)
+               usage( "Missing argument to -w");
+            tokenOutputFile = [NSString stringWithCString:argv[ i]];
+            continue;
          }
          break;
+      // end of -- options
 
       case 'i' :
          i = [cpp handleIncludeOptionsWithIndex:i
@@ -337,17 +353,38 @@ done:
    // We can keep the preprocessor much simpler by just looking at memory
    // mapped files
    //
-   if( i != argc - 1)
-      usage( NULL);
-
-   input = [[NSFileManager defaultManager] stringWithFileSystemRepresentation:argv[ i]
-                                                                       length:strlen( argv[ i])];
-   data  = [NSData dataWithContentsOfMappedFile:input];
-   if( ! data)
+   sourceFile = nil;
+   if( i < argc)
    {
-      fprintf( stderr, "file \"%s\" not found\n", argv[ i]);
-      exit( 1);
+      input = [[NSFileManager defaultManager] stringWithFileSystemRepresentation:argv[ i]
+                                                                          length:strlen( argv[ i])];
+
+      sourceFile = [MulleCppSourceFile objectWithPath:input];
+      if( ! sourceFile)
+      {
+         fprintf( stderr, "file \"%s\" not found\n", argv[ i]);
+         exit( 1);
+      }
+      ++i;
    }
+
+   tokenFile = nil;
+   if( i < argc)
+   {
+      input = [[NSFileManager defaultManager] stringWithFileSystemRepresentation:argv[ i]
+                                                                          length:strlen( argv[ i])];
+
+      tokenFile = [MulleCppTokenFile objectWithPath:input];
+      if( ! tokenFile)
+      {
+         fprintf( stderr, "file \"%s\" not found\n", argv[ i]);
+         exit( 1);
+      }
+      ++i;
+   }
+
+   if( i != argc)
+      usage( "Superflous parameter %s", argv[ i]);
 
    if( debugOptions & MulleCppDebugTokens)
    {
@@ -356,8 +393,19 @@ done:
    }
 
    if( debugOptions & MulleCppDebugTokenstream)
-      return( [MulleCppTokenScanner scanTokenStream:data]);
-   [cpp lexData:data];
+      return( [MulleCppTokenScanner scanTokenStream:[sourceFile data]]);
 
-   return( 0);
+   if( tokenOutputFile)
+   {
+      if( tokenFile)
+         usage( "Tokenfile input is not valid with -w option");
+
+      rval = [cpp lexSourceFile:sourceFile
+            outputTokenFilePath:tokenOutputFile];
+   }
+   else
+      rval = [cpp lexSourceFile:sourceFile
+                      tokenFile:tokenFile];
+
+   return( rval);
 }

@@ -1,7 +1,5 @@
 #import "MulleCppTokenScanner.h"
 
-#import "MulleCppFile+Lexer.h"
-
 #include "lexer-types.h"
 
 #include <ctype.h>

@@ -8,224 +8,110 @@
 #include "lexer.h"
 
 #include <stdint.h>
+#include <stdio.h>
 
+struct lexer;
+struct lexer_filecomposer;
 
 //
+// The lexer_filecomposer is used to accumulate tokens and ranges for the
+// tokens. The is a 16 bit, a 32 bit and a 64 bit lexer_filecomposer.
+// When accumulation is done, a lexer_file can be written. It consists
+// of a lexer_fileheader and trailing data. It is usually memorymapped on
+// read, so there is no reader.
+//
+
+
 // The idea is, that we have an inexhaustible array of lexer_range
 //
 // A token can be composed of multiple ranges. The lexer will allocate ranges
-// an inexhaustible array with increasing indexes. So if a token needs 5
+// in an inexhaustible array with increasing indexes. So if a token needs 5
 // lexer_ranges , and 8 have already been allocated, we can store the
-// mulle_range [ 8, 5] in the token. But for those we also would like to
+// mulle_range [ 8, 5] in the token.
 //
+#define LEXER_FILEHEADER_MAGIC_WRONGENDIAN   'PPCM'
+#define LEXER_FILEHEADER_MAGIC               'MCPP'
+#define LEXER_FILEHEADER_VERSION             ((0 << 20) | (0 << 8) | 1)
+
 
 struct lexer_fileheader
 {
-   uint32_t    magic;        // also endianness 'M_lexer_rangearrayenumerator_nextCPP' or 'PPCM'
+   uint32_t    magic;            // also endianness 'MCPP' or 'PPCM'
    uint32_t    version;
-   uint32_t    type;         // 16=lexer_token16,lexer_range16, 32=, 64=
+   uint32_t    type;             // 16=lexer_token16, 32=lexer_token32, 64=...
    uint32_t    unused;
 
-   uint64_t    range_size;    // memory to allocate
-   uint64_t    range_offset;  // seek value from start of file
+   uint64_t    file_size;        // remember size of header file for sanity check
 
-   uint64_t    tokens_size;   // memory to allocate
-   uint64_t    tokens_offset; // seek value from start of file
+   uint64_t    ranges_size;      // memory to allocate
+   uint64_t    ranges_offset;    // seek value from start of file
 
-   // all the n_ranges
-   // all the n_tokens
+   uint64_t    tokens_size;      // memory to allocate
+   uint64_t    tokens_offset;    // seek value from start of file
+
+   // all the ranges
+   // all the tokens
 };
 
+void   _lexer_fileheader_init( struct lexer_fileheader *header,
+                               uint64_t source_length,
+                               int type,
+                               struct lexer_filecomposer *composer);
 
-/*
- *
- */
+static inline void   lexer_fileheader_done( struct lexer_fileheader *header)
+{
+}
+
+
+int   _lexer_fileheader_validate( struct lexer_fileheader *header,
+                                  uint64_t length);
+
+//
+// A lexer file is written with <stdio.h> and read memory mapped (via NSData)
+//
 struct lexer_file
 {
-   struct mulle_structarray    ranges;
-   struct mulle_structarray    tokens;
+   struct lexer_fileheader   header;
+   char                      data[ 1];  // and more
 };
 
 
-static inline struct lexer_file *
-   lexer_file_create( struct mulle_allocator *allocator)
+//
+// Feed tokens into a lexer, that has been setup with the correct
+// sourcefile as input data already. Will call lexer_loop16_read
+// or similar
+//
+int   lexer_file_readloop( struct lexer_file *f, struct lexer *l);
+
+struct lexer_file   *read_lexer_file( char *filename,
+                                      struct mulle_allocator *allocator);
+
+void   _lexer_fileheader_print( struct lexer_fileheader *header, FILE *fp);
+void   _lexer_file_print( struct lexer_file *f, FILE *fp);
+
+
+static inline void   *_lexer_file_get_tokens_start( struct lexer_file *f)
 {
-   return( mulle_allocator_malloc( allocator, sizeof( struct lexer_file)));
+   return( &((char *) f)[ f->header.tokens_offset]);
 }
 
 
-static inline struct mulle_allocator *
-   _lexer_file_get_allocator( struct lexer_file *f)
+static inline void   *_lexer_file_get_tokens_end( struct lexer_file *f)
 {
-   return( _mulle_structarray_get_allocator( &f->tokens));
+   return( &((char *) f)[ f->header.tokens_offset + f->header.tokens_size]);
+
 }
 
 
-static inline void   *_lexer_file_allocate_token( struct lexer_file *f)
+static inline void   *_lexer_file_get_ranges_start( struct lexer_file *f)
 {
-   return( _mulle_structarray_reserve( &f->tokens));
+   return( &((char *) f)[ f->header.ranges_offset]);
 }
 
 
-static inline void   *_lexer_file_allocate_range( struct lexer_file *f)
+static inline void   *_lexer_file_get_ranges_end( struct lexer_file *f)
 {
-   return( _mulle_structarray_reserve( &f->ranges));
+   return( &((char *) f)[ f->header.ranges_offset + f->header.ranges_size]);
 }
-
-
-
-static inline void   _lexer_file_size_to_fit( struct lexer_file *f)
-{
-   _mulle_structarray_size_to_fit( &f->ranges);
-   _mulle_structarray_size_to_fit( &f->tokens);
-}
-
-
-static inline void   _lexer_file_done( struct lexer_file *f)
-{
-   _mulle_structarray_done( &f->ranges);
-   _mulle_structarray_done( &f->tokens);
-}
-
-
-static inline void   lexer_file_destroy( struct lexer_file *f)
-{
-   struct mulle_allocator *allocator;
-
-   if( ! f)
-      return;
-
-   allocator = _lexer_file_get_allocator( f);
-   _lexer_file_done( f);
-   mulle_allocator_free( allocator, f);
-}
-
-
-/*
- *
- */
-struct lexer_file16
-{
-   struct lexer_file   f;
-};
-
-
-static inline void
-   _lexer_file16_init( struct lexer_file16 *file,
-                       size_t capacity,
-                       struct mulle_allocator *allocator)
-{
-   _mulle_structarray_init( &file->f.ranges,
-                            sizeof( struct lexer_filerange16),
-                            alignof( struct lexer_filerange16),
-                            capacity,
-                            allocator);
-   _mulle_structarray_init( &file->f.tokens,
-                            sizeof( struct lexer_filetoken16),
-                            alignof( struct lexer_filetoken16),
-                            capacity,
-                            allocator);
-}
-
-
-static inline struct lexer_filetoken16 *
-   lexer_file16_allocate_token( struct lexer_file16 *file)
-{
-   return( _lexer_file_allocate_token( &file->f));
-}
-
-
-static inline struct lexer_filerange16 *
-   lexer_file16_allocate_range( struct lexer_file16 *file)
-{
-   return( _lexer_file_allocate_range( &file->f));
-}
-
-
-/*
- *
- */
-struct lexer_file32
-{
-   struct lexer_file   f;
-};
-
-
-static inline void
-   _lexer_file32_init( struct lexer_file32 *file,
-                       size_t capacity,
-                       struct mulle_allocator *allocator)
-{
-   _mulle_structarray_init( &file->f.ranges,
-                            sizeof( struct lexer_filerange32),
-                            alignof( struct lexer_filerange32),
-                            capacity,
-                            allocator);
-   _mulle_structarray_init( &file->f.tokens,
-                            sizeof( struct lexer_filetoken32),
-                            alignof( struct lexer_filetoken32),
-                            capacity,
-                            allocator);
-}
-
-
-static inline struct lexer_filetoken32 *
-   lexer_file32_allocate_token( struct lexer_file32 *file)
-{
-   return( _lexer_file_allocate_token( &file->f));
-}
-
-
-static inline struct lexer_filerange32 *
-   lexer_file32_allocate_range( struct lexer_file32 *file)
-{
-   return( _lexer_file_allocate_range( &file->f));
-}
-
-
-/*
- *
- */
-struct lexer_file64
-{
-   struct lexer_file   f;
-};
-
-
-static inline void
-   _lexer_file64_init( struct lexer_file64 *file,
-                       size_t capacity,
-                       struct mulle_allocator *allocator)
-{
-   _mulle_structarray_init( &file->f.ranges,
-                            sizeof( struct lexer_filerange64),
-                            alignof( struct lexer_filerange64),
-                            capacity,
-                            allocator);
-   _mulle_structarray_init( &file->f.tokens,
-                            sizeof( struct lexer_filetoken64),
-                            alignof( struct lexer_filetoken64),
-                            capacity,
-                            allocator);
-}
-
-
-static inline struct lexer_filetoken64 *
-   lexer_file64_allocate_token( struct lexer_file64 *file)
-{
-   return( _lexer_file_allocate_token( &file->f));
-}
-
-
-static inline struct lexer_filerange64 *
-   lexer_file64_allocate_range( struct lexer_file64 *file)
-{
-   return( _lexer_file_allocate_range( &file->f));
-}
-
-
-int   lexer_file16_lexer_loop( struct lexer_file16 *file, struct lexer *p);
-int   lexer_file32_lexer_loop( struct lexer_file32 *file, struct lexer *p);
-int   lexer_file64_lexer_loop( struct lexer_file64 *file, struct lexer *p);
 
 #endif

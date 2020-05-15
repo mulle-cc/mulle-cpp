@@ -27,14 +27,16 @@ src/reflect/_mulle-cpp-include.h
 )
 
 set( PUBLIC_HEADERS
-src/MulleCppFile+Lexer.h
 src/MulleCppFile.h
 src/MulleCpp+Lexer.h
+src/MulleCppSourceFile.h
+src/MulleCppTokenFile.h
 src/MulleCppTokenPrinter.h
 src/MulleCppTokenScanner.h
 src/MulleCpp.h
 src/import.h
 src/include.h
+src/lexer-filecomposer.h
 src/lexer-file.h
 src/lexer-filerange.h
 src/lexer-filetoken.h

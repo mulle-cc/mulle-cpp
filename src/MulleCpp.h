@@ -28,7 +28,7 @@ enum MulleCppInputType
 };
 
 // The root object representing a preprocessor run.
-// Each preprocessed file is represented by MulleCppFile though.
+// Each preprocessed file is represented by MulleCppSourceFile though.
 //
 @interface MulleCpp : NSObject
 {

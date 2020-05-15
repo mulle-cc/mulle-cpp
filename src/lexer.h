@@ -13,25 +13,25 @@ typedef void   lexer_outputcallback( void *, uint32_t, struct lexer_token *);
 
 struct lexer
 {
+  // the token as its being parsed (keep first)
+   struct lexer_token     token;
+
    // the buffer we are fast parsing
    uintptr_t              *f_curr;
    uintptr_t              *f_sentinel;
 
    // the buffer we are slow parsing
-   uint8_t                *s_curr;
+   mulle_utf8_t           *s_curr;
    // uint8_t              *s_sentinel;  // same as file_end
 
    // the complete buffer from start to end
-   uint8_t                *file_start;
-   uint8_t                *file_end;
+   mulle_utf8_t           *file_start;
+   mulle_utf8_t           *file_end;
 
    // callback for tokens
    lexer_outputcallback   *output;
    void                   *output_self;
    uint32_t               output_sel;
-
-   // the token as its being parsed
-   struct lexer_token     token;
 
    // more internal lexer  state
 
@@ -42,7 +42,7 @@ struct lexer
 };
 
 
-void   lexer_init( struct lexer *p, void *s, uintptr_t length);
+void   lexer_init( struct lexer *p, mulle_utf8_t *s, uintptr_t length);
 int    lexer_loop( struct lexer *p);
 void   lexer_done( struct lexer *p);
 
@@ -62,5 +62,8 @@ static inline void   lexer_set_output( struct lexer *p,
    p->output_self = self;
    p->output_sel  = sel;
 }
+
+int   lexer_read( struct lexer *l, char *filename);
+int   lexer_write( struct lexer *l, char *filename);
 
 #endif

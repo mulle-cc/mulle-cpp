@@ -13,13 +13,13 @@
 
 struct lexer_range
 {
-   uint8_t   *start;
-   uint8_t   *end;
+   mulle_utf8_t   *start;
+   mulle_utf8_t   *end;
 };
 
 
 static inline struct lexer_range
-   lexer_range_make( uint8_t *start, uint8_t *end)
+   lexer_range_make( mulle_utf8_t *start, mulle_utf8_t *end)
 {
    assert( end >= start);
    return( (struct lexer_range) { .start = start, .end = end });
@@ -39,6 +39,8 @@ static inline void   _lexer_rangearray_init( struct lexer_rangearray *array,
                                              uintptr_t capacity,
                                              struct mulle_allocator *allocator)
 {
+   assert( mulle_pow2round( sizeof( struct lexer_range)) == sizeof( struct lexer_range));
+
    _mulle_structarray_init( &array->_array,
                             sizeof( struct lexer_range),
                             alignof( struct lexer_range),
@@ -53,7 +55,6 @@ static inline void  _lexer_rangearray_done( struct lexer_rangearray *array)
 }
 
 
-
 static inline void   _lexer_rangearray_reset( struct lexer_rangearray *array)
 {
    _mulle_structarray_reset( &array->_array);
@@ -65,7 +66,7 @@ static inline void   _lexer_rangearray_reset( struct lexer_rangearray *array)
 static inline unsigned int
    _lexer_rangearray_get_count( struct lexer_rangearray *array)
 {
-   return( _mulle_structarray_get_count( &array->_array));
+   return( _mulle_structarray_get_usedsize( &array->_array) / sizeof( struct lexer_range));
 }
 
 
@@ -73,7 +74,7 @@ static inline unsigned int
 
 static inline void
    _lexer_rangearray_add( struct lexer_rangearray *array,
-                         struct lexer_range range)
+                          struct lexer_range range)
 {
    _mulle_structarray_add( &array->_array, &range);
 }
@@ -95,9 +96,28 @@ static inline struct lexer_range *
 static inline struct lexer_range *
    lexer_rangearray_get_last( struct lexer_rangearray *array)
 {
-   return( mulle_structarray_get_last( &array->_array));
+   return( array ? mulle_structarray_get_last( &array->_array) : NULL);
 }
 
+
+static inline struct lexer_range *
+   _lexer_rangearray_get_last( struct lexer_rangearray *array)
+{
+   return( _mulle_structarray_get_last( &array->_array));
+}
+
+
+static inline size_t
+   _lexer_rangearray_get_usedsize( struct lexer_rangearray *array)
+{
+   return( _mulle_structarray_get_usedsize( &array->_array));
+}
+
+static inline struct lexer_range *
+   _lexer_rangearray_get_bytes( struct lexer_rangearray *array)
+{
+   return( _mulle_structarray_get( &array->_array, 0));
+}
 
 
 # pragma mark - parsing operations

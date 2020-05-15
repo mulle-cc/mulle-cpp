@@ -1,0 +1,7 @@
+digraph x
+{
+   "MulleCppSourceFile" -> "source.c"
+   "MulleCppSourceFile" -> "MulleCpp" -> "MulleCppTokenPrinter"
+                     "MulleCpp" -> "MulleCppTokenFile output"
+   "MulleCppTokenFile input" -> "MulleCpp"
+}

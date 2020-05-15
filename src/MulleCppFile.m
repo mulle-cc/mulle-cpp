@@ -1,7 +1,5 @@
 #import "MulleCppFile.h"
 
-#import "MulleCpp.h"
-
 #import "import-private.h"
 
 
@@ -33,6 +31,17 @@
                          path:path]);
 }
 
++ (instancetype) objectWithPath:(NSString *) path
+{
+   return( [[[self alloc] initWithPath:path] autorelease]);
+}
+
+
+- (void) dealloc
+{
+   [_data release];
+   [super dealloc];  // call at end
+}
 
 - (NSData *) data
 {

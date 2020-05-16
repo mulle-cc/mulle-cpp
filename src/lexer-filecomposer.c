@@ -13,15 +13,15 @@
  *
  */
 void  _lexer_filecomposer_init( struct lexer_filecomposer *file,
-                                size_t capacity,
+                                uint64_t source_length,
                                 int type,
                                 struct mulle_allocator *allocator)
 {
    switch( type)
    {
-   case 16 : _lexer_filecomposer_init16( file, capacity, allocator); break;
-   case 32 : _lexer_filecomposer_init32( file, capacity, allocator); break;
-   case 64 : _lexer_filecomposer_init64( file, capacity, allocator); break;
+   case 16 : _lexer_filecomposer_init16( file, source_length, allocator); break;
+   case 32 : _lexer_filecomposer_init32( file, source_length, allocator); break;
+   case 64 : _lexer_filecomposer_init64( file, source_length, allocator); break;
    default : abort();
    }
 }
@@ -46,8 +46,16 @@ static void   _loop16( struct lexer_filecomposer *composer, struct lexer *l)
    for(;;)
    {
       l->token.state = next_state;
+      if( next_state == eof)
+      {
+         token16           = _lexer_filecomposer_allocate_token( composer);
+         token16->opcode   = l->token.opcode;
+         token16->line     = (uint16_t) l->token.line;
+         token16->n_ranges = 0;
+         return;
+      }
 
-      _lexer_token_start( &l->token, l->s_curr);
+      _lexer_token_start( &l->token, l->s_curr, l->line);
       assert( l->token.state >= unknown && l->token.state <= fatal);
       next_state     = (*l->functions[ l->token.state])( l);
       if( ! _lexer_token_end( &l->token, l->s_curr))
@@ -97,8 +105,16 @@ static void   _loop32( struct lexer_filecomposer *composer, struct lexer *l)
    for(;;)
    {
       l->token.state = next_state;
+      if( next_state == eof)
+      {
+         token32           = _lexer_filecomposer_allocate_token( composer);
+         token32->opcode   = eof;
+         token32->line     = (uint32_t) l->token.line;
+         token32->n_ranges = 0;
+         return;
+      }
 
-      _lexer_token_start( &l->token, l->s_curr);
+      _lexer_token_start( &l->token, l->s_curr, l->line);
       assert( l->token.state >= unknown && l->token.state <= fatal);
       next_state     = (*l->functions[ l->token.state])( l);
       if( ! _lexer_token_end( &l->token, l->s_curr))
@@ -149,8 +165,15 @@ static void   _loop64( struct lexer_filecomposer *composer, struct lexer *l)
    for(;;)
    {
       l->token.state = next_state;
-
-      _lexer_token_start( &l->token, l->s_curr);
+      if( next_state == eof)
+      {
+         token64           = _lexer_filecomposer_allocate_token( composer);
+         token64->opcode   = eof;
+         token64->line     = (uint64_t) l->token.line;
+         token64->n_ranges = 0;
+         return;
+      }
+      _lexer_token_start( &l->token, l->s_curr, l->line);
       assert( l->token.state >= unknown && l->token.state <= fatal);
       next_state     = (*l->functions[ l->token.state])( l);
       if( ! _lexer_token_end( &l->token, l->s_curr))
@@ -214,13 +237,13 @@ int   lexer_filecomposer_loop( struct lexer_filecomposer *composer, struct lexer
 
 
 int   lexer_filecomposer_write( struct lexer_filecomposer *composer,
-                                struct lexer_fileheader *header,
                                 char *filename)
 {
    FILE     *fp;
    size_t   total;
    size_t   written;
    size_t   length;
+   struct lexer_fileheader   header;
 
    if( ! composer || ! filename || ! filename[ 0])
    {
@@ -232,9 +255,13 @@ int   lexer_filecomposer_write( struct lexer_filecomposer *composer,
    if( ! fp)
       return( -1);
 
+   _lexer_fileheader_init( &header, composer);
+
    length   = sizeof( struct lexer_fileheader);
    total    = length;
-   written  = fwrite( header, 1, length, fp);
+   written  = fwrite( &header, 1, length, fp);
+
+   lexer_fileheader_done( &header);
 
    length   = _mulle_structarray_get_usedsize( &composer->ranges);
    total   += length;
@@ -243,6 +270,7 @@ int   lexer_filecomposer_write( struct lexer_filecomposer *composer,
    length   = _mulle_structarray_get_usedsize( &composer->tokens);
    total   += length;
    written += fwrite( _mulle_structarray_get( &composer->tokens, 0), 1, length, fp);
+
 
    if( fclose( fp))
       return( -1);

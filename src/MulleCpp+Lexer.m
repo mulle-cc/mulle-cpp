@@ -80,7 +80,6 @@ void  *nop( void *self, uint32_t _cmd, void *_param)
   outputTokenFilePath:(NSString *) path
 {
    struct lexer_filecomposer  composer;
-   struct lexer_fileheader    header;
    ptrdiff_t                  source_size;
    int                        type;
    int                        rval;
@@ -102,17 +101,13 @@ void  *nop( void *self, uint32_t _cmd, void *_param)
          type = 64;
 
    _lexer_filecomposer_init( &composer, source_size / 4, type, NULL);
-   _lexer_fileheader_init( &header, source_size, type, &composer);
-
    rval = lexer_filecomposer_loop( &composer, &lexer);
    if( ! rval)
    {
       filename = [[NSFileManager defaultManager] fileSystemRepresentationWithPath:path];
 
-      rval = lexer_filecomposer_write( &composer, &header, filename);
+      rval = lexer_filecomposer_write( &composer, filename);
    }
-
-   lexer_fileheader_done( &header);
    lexer_filecomposer_done( &composer);
 
    [self teardownLexer:&lexer];

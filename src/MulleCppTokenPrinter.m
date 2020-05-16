@@ -9,25 +9,6 @@
 
 @implementation MulleCppTokenPrinter
 
-static char  *c_string_for_lexer_state( enum lexer_state   state)
-{
-   switch( state)
-   {
-   case unknown           : return( "UNKNOWN");
-   case multiline_comment : return( "C_COMMENT");
-   case identifier        : return( "IDENTIFIER");
-   case eol_comment       : return( "CPP_COMMENT");
-   case string            : return( "STRING");
-   case characters        : return( "CHARACTERS");
-   case number            : return( "NUMBER");
-   case whitespace        : return( "WHITESPACE");
-   case cpp               : return( "PREPROCESS");
-   case eof               : return( "EOF");
-   case fatal             : return( "FATAL");
-   }
-   return( "???");
-}
-
 
 static void   print_as_cstring( uint8_t *s, int len)
 {
@@ -71,7 +52,7 @@ static void   print_as_cstring( uint8_t *s, int len)
    struct lexer_range                  *range;
    struct lexer_rangearrayenumerator   rover;
 
-   printf( "%s:", c_string_for_lexer_state( t->state));
+   printf( "%s:", lexer_state_c_string_description( t->state));
    rover = lexer_rangearray_enumerate( &t->ranges);
    while( (range = _lexer_rangearrayenumerator_next( &rover)))
    {

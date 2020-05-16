@@ -4,20 +4,21 @@
 enum
 {
    MulleCppDebugTokens         = 0x01,
-   MulleCppDebugTokenstream    = 0x02
+   MulleCppDebugTokenStream    = 0x02,
+   MulleCppDebugTokenFile      = 0x04
 };
 
 enum
 {
-   MulleCppDumpTitled          = 0x01,
+   MulleCppDumpTitled          = 0x001,
 
-   MulleCppDumpDefinitions     = 0x02,
-   MulleCppDumpBuiltinIncludes = 0x04,
-   MulleCppDumpQuoteIncludes   = 0x08,
-   MulleCppDumpSystemIncludes  = 0x10,
-   MulleCppDumpIncludes        = 0x20,
-   MulleCppDumpSysroot         = 0x40,
-   MulleCppDumpFlags           = 0x80
+   MulleCppDumpDefinitions     = 0x002,
+   MulleCppDumpBuiltinIncludes = 0x004,
+   MulleCppDumpQuoteIncludes   = 0x008,
+   MulleCppDumpSystemIncludes  = 0x010,
+   MulleCppDumpIncludes        = 0x020,
+   MulleCppDumpSysroot         = 0x040,
+   MulleCppDumpFlags           = 0x080
 };
 
 

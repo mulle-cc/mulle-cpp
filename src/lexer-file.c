@@ -11,34 +11,37 @@
 
 
 void   _lexer_fileheader_init( struct lexer_fileheader *header,
-                               uint64_t source_length,
-                               int type,
                                struct lexer_filecomposer *composer)
 {
-   assert( type == 16 || type == 32 || type == 64);
+   assert( composer->type == 16 || composer->type == 32 || composer->type == 64);
 
    header->magic         = LEXER_FILEHEADER_MAGIC;
    header->version       = LEXER_FILEHEADER_VERSION;
-   header->type          = type;
+   header->type          = composer->type;
    header->unused        = 0;
 
-   header->file_size     = source_length;
+   header->file_size     = composer->source_length;
 
    header->ranges_size   = _mulle_structarray_get_usedsize( &composer->ranges);
    header->ranges_offset = sizeof( struct lexer_fileheader);
+
+   // at least an eof token must be in there
+   assert( header->ranges_size);
 
    header->tokens_size   = _mulle_structarray_get_usedsize( &composer->tokens);
    header->tokens_offset = header->ranges_offset + header->ranges_size;
 }
 
 
-void   _lexer_fileheader_print( struct lexer_fileheader *header, FILE *fp)
+void   _lexer_fileheader_dump( struct lexer_fileheader *header, FILE *fp)
 {
    fprintf( fp, "magic         : %c%c%c%c\n", (header->magic >> 24) & 0xFF,
                                               (header->magic >> 16) & 0xFF,
                                               (header->magic >> 8)  & 0xFF,
                                               (header->magic >> 0)  & 0xFF);
-   fprintf( fp, "version       : 0x%08x\n", header->version);
+   fprintf( fp, "version       : %u.%u.%u\n", (header->version >> 20),
+                                              (header->version >> 8) & 0xFFF,
+                                              header->version & 0xFF);
    fprintf( fp, "type          : %d\n", header->type);
    fprintf( fp, "file_size     : %lld\n", (unsigned long long) header->file_size);
 
@@ -323,7 +326,7 @@ static inline void   *pointer_offset( void *p, intptr_t size)
 }
 
 
-void   _lexer_file_print( struct lexer_file *f, FILE *fp)
+void   _lexer_file_dump( struct lexer_file *f, FILE *fp)
 {
    long long                  i;
    void                       *tokens_start;
@@ -340,7 +343,7 @@ void   _lexer_file_print( struct lexer_file *f, FILE *fp)
    struct lexer_filetoken32   *token32;
    struct lexer_filetoken64   *token64;
 
-   _lexer_fileheader_print( &f->header, fp);
+   _lexer_fileheader_dump( &f->header, fp);
 
    fprintf( fp, "tokens        :\n");
 
@@ -352,7 +355,7 @@ void   _lexer_file_print( struct lexer_file *f, FILE *fp)
    i = 0;
    while( (char *) tokens_start < (char *) tokens_end)
    {
-      fprintf( fp, "\t%lld : ", i);
+      fprintf( fp, "% 13lld : ", i++);
       switch( f->header.type)
       {
       case 16 :  token16      = tokens_start;
@@ -376,28 +379,34 @@ void   _lexer_file_print( struct lexer_file *f, FILE *fp)
                  line         = token64->line;
                  n_ranges     = token64->n_ranges;
                  break;
+
+      default :  fprintf( stderr, "INVALID TYPE\n"); return;
       }
-      fprintf( fp, "%lld %ld", (long long) line, (long) opcode);
+
+      if( opcode < n_lexer_states)
+         fprintf( fp, "line=%lld opcode=%s", (long long) line, lexer_state_c_string_description( (int) opcode));
+      else
+         fprintf( fp, "line=%lld opcode=%ld", (long long) line, (long) opcode);
       if( n_ranges)
       {
-         fprintf( fp, "[");
+         fprintf( fp, " ranges=[");
          do
          {
             switch( f->header.type)
             {
             case 16 : range16      = ranges_start;
                       ranges_start = pointer_offset( ranges_start, sizeof( struct lexer_filerange16));
-                      fprintf( fp, "%x - %x", range16->start,  range16->end);
+                      fprintf( fp, "%x-%x", range16->start,  range16->end);
                       break;
 
             case 32 : range32      = ranges_start;
                       ranges_start = pointer_offset( ranges_start, sizeof( struct lexer_filerange32));
-                      fprintf( fp, "%lx - %lx", (unsigned long) range32->start, (unsigned long) range32->end);
+                      fprintf( fp, "%lx-%lx", (unsigned long) range32->start, (unsigned long) range32->end);
                       break;
 
             case 64 : range64      = ranges_start;
                       ranges_start = pointer_offset( ranges_start, sizeof( struct lexer_filerange64));
-                      fprintf( fp, "%llx - %llx", (unsigned long long) range64->start, (unsigned long long) range64->end);
+                      fprintf( fp, "%llx-%llx", (unsigned long long) range64->start, (unsigned long long) range64->end);
                       break;
             }
 

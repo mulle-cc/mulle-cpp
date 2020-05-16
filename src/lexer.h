@@ -16,6 +16,8 @@ struct lexer
   // the token as its being parsed (keep first)
    struct lexer_token     token;
 
+   uintptr_t              line;
+
    // the buffer we are fast parsing
    uintptr_t              *f_curr;
    uintptr_t              *f_sentinel;

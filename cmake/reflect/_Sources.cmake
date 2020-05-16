@@ -16,5 +16,6 @@ src/MulleCpp.m
 src/lexer.c
 src/lexer-file.c
 src/lexer-filecomposer.c
+src/lexer-types.c
 src/main.m
 )

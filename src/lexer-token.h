@@ -50,13 +50,14 @@ static inline void   _lexer_token_done( struct lexer_token *t)
 
 
 static inline struct lexer_range *
-   _lexer_token_start( struct lexer_token *t, mulle_utf8_t *s)
+   _lexer_token_start( struct lexer_token *t, mulle_utf8_t *s, uintptr_t line)
 {
    struct lexer_range   *range;
 
    _lexer_rangearray_reset( &t->ranges);
    range        = _lexer_rangearray_reserve( &t->ranges);
    range->start = s;
+   t->line      = line;
    return( range);
 }
 

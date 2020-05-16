@@ -15,6 +15,11 @@
     "**/stash": true,
     "**/var": true
    },
+  "files.associations": {
+    "*.h": "objective-c",
+    "*.inc": "objective-c",
+    "*.aam": "objective-c"
+  },
    "cSpell.words": [
       "mcpp",
       "ppcm"

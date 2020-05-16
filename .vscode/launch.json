@@ -5,13 +5,17 @@
             "name": "Debug mulle-cpp",
             "type": "cppdbg",
             "request": "launch",
-            "args": [],
-            "stopAtEntry": true,
+            "args": [ "--write-token-file", "x", "y" ],
+            "stopAtEntry": false,
             "cwd": "${workspaceFolder}",
             "environment": [],
+            "program": "${workspaceFolder}/kitchen/Debug/mulle-cpp",
             "additionalSOLibSearchPath": "${workspaceFolder}/dependency/Debug/lib:${workspaceFolder}/dependency/lib",
-            "MIMode": "lldb",
-            "preLaunchTask": "Debug"
+            "MIMode": "gdb",
+            "preLaunchTask": "Debug",
+            "linux": {
+               "miDebuggerPath": "/usr/local/bin/mulle-gdb"
+            }
         }
     ]
 }

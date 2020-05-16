@@ -69,8 +69,8 @@ enum lexer_extended_opcode
 
 typedef uint16_t   lexer_opcode_t;
 
-
-
 #define n_lexer_states  (fatal + 1)
+
+char  *lexer_state_c_string_description( enum lexer_state state);
 
 #endif

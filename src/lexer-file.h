@@ -54,8 +54,6 @@ struct lexer_fileheader
 };
 
 void   _lexer_fileheader_init( struct lexer_fileheader *header,
-                               uint64_t source_length,
-                               int type,
                                struct lexer_filecomposer *composer);
 
 static inline void   lexer_fileheader_done( struct lexer_fileheader *header)
@@ -86,8 +84,8 @@ int   lexer_file_readloop( struct lexer_file *f, struct lexer *l);
 struct lexer_file   *read_lexer_file( char *filename,
                                       struct mulle_allocator *allocator);
 
-void   _lexer_fileheader_print( struct lexer_fileheader *header, FILE *fp);
-void   _lexer_file_print( struct lexer_file *f, FILE *fp);
+void   _lexer_fileheader_dump( struct lexer_fileheader *header, FILE *fp);
+void   _lexer_file_dump( struct lexer_file *f, FILE *fp);
 
 
 static inline void   *_lexer_file_get_tokens_start( struct lexer_file *f)

@@ -19,6 +19,8 @@ struct lexer_filecomposer
 {
    struct mulle_structarray    ranges;
    struct mulle_structarray    tokens;
+   uint64_t                    source_length;
+   int                         type;
 };
 
 
@@ -30,58 +32,64 @@ static inline struct lexer_filecomposer *
 
 static inline void
    _lexer_filecomposer_init16( struct lexer_filecomposer *file,
-                               size_t capacity,
+                               uint64_t source_length,
                                struct mulle_allocator *allocator)
 {
    _mulle_structarray_init( &file->ranges,
                             sizeof( struct lexer_filerange16),
                             alignof( struct lexer_filerange16),
-                            capacity,
+                            source_length / 8,
                             allocator);
    _mulle_structarray_init( &file->tokens,
                             sizeof( struct lexer_filetoken16),
                             alignof( struct lexer_filetoken16),
-                            capacity,
+                            source_length / 8,
                             allocator);
+   file->type          = 16;
+   file->source_length = source_length;
 }
 
 static inline void
    _lexer_filecomposer_init32( struct lexer_filecomposer *file,
-                               size_t capacity,
+                               uint64_t source_length,
                                struct mulle_allocator *allocator)
 {
    _mulle_structarray_init( &file->ranges,
                             sizeof( struct lexer_filerange32),
                             alignof( struct lexer_filerange32),
-                            capacity,
+                            source_length / 8,
                             allocator);
    _mulle_structarray_init( &file->tokens,
                             sizeof( struct lexer_filetoken32),
                             alignof( struct lexer_filetoken32),
-                            capacity,
+                            source_length / 8,
                             allocator);
+   file->type          = 32;
+   file->source_length = source_length;
 }
 
 
 static inline void
    _lexer_filecomposer_init64( struct lexer_filecomposer *file,
-                               size_t capacity,
+                               uint64_t source_length,
                                struct mulle_allocator *allocator)
 {
    _mulle_structarray_init( &file->ranges,
                             sizeof( struct lexer_filerange64),
                             alignof( struct lexer_filerange64),
-                            capacity,
+                            source_length / 8,
                             allocator);
    _mulle_structarray_init( &file->tokens,
                             sizeof( struct lexer_filetoken64),
                             alignof( struct lexer_filetoken64),
-                            capacity,
+                            source_length / 8,
                             allocator);
+   file->type          = 64;
+   file->source_length = source_length;
 }
 
 void  _lexer_filecomposer_init( struct lexer_filecomposer *file,
-                                size_t capacity,
+                                uint64_t source_length,
                                 int type,
                                 struct mulle_allocator *allocator);
 
@@ -102,7 +110,6 @@ static inline void   *_lexer_filecomposer_allocate_range( struct lexer_filecompo
 {
    return( _mulle_structarray_reserve( &f->ranges));
 }
-
 
 
 static inline void   _lexer_filecomposer_size_to_fit( struct lexer_filecomposer *f)
@@ -140,7 +147,6 @@ int   lexer_filecomposer_loop( struct lexer_filecomposer *composer, struct lexer
 
 // header must be filled out correctly already
 int   lexer_filecomposer_write( struct lexer_filecomposer *composer,
-                                struct lexer_fileheader *header,
                                 char *filename);
 
 

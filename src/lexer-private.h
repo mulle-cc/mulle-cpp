@@ -52,65 +52,65 @@ static inline int   mulle_uintptr_is_aligned_pointer( void *s)
 }
 
 
-static inline uintptr_t   mulle_uintptr_aligned( uintptr_t p)
+static inline uintptr_t   mulle_uintptr_aligned( uintptr_t l)
 {
-   return( p & ~( alignof( uintptr_t) - 1));
+   return( l & ~( alignof( uintptr_t) - 1));
 }
 
 
-static inline void   *mulle_uintptr_aligned_pointer( void *p)
+static inline void   *mulle_uintptr_aligned_pointer( void *l)
 {
-   return( (void *) mulle_uintptr_aligned( (uintptr_t) p));
+   return( (void *) mulle_uintptr_aligned( (uintptr_t) l));
 }
 
 
-// can be p, if its already aligned
-static inline void   *mulle_uintptr_next_aligned_pointer( void *p)
+// can be l, if its already aligned
+static inline void   *mulle_uintptr_next_aligned_pointer( void *l)
 {
-   return( (void *) mulle_uintptr_aligned( (uintptr_t) p + (alignof( uintptr_t) - 1)));
+   return( (void *) mulle_uintptr_aligned( (uintptr_t) l + (alignof( uintptr_t) - 1)));
 }
 
 
 /*
  *
  */
-static inline int   lexer_peek_slow( struct lexer *p)
+static inline int   lexer_peek_slow( struct lexer *l)
 {
-   if( p->s_curr >= p->file_end)
+   if( l->s_curr >= l->file_end)
       return( -1);
-   return( *p->s_curr);
+   return( *l->s_curr);
 }
 
 
-static inline int   lexer_peek_ahead_slow( struct lexer *p)
+static inline int   lexer_peek_ahead_slow( struct lexer *l)
 {
    uint8_t   *next;
 
-   next = &p->s_curr[ 1];
-   if( next >= p->file_end)
+   next = &l->s_curr[ 1];
+   if( next >= l->file_end)
       return( -1);
    return( *next);
 }
 
 
-static inline int  lexer_can_go_fast( struct lexer *p, void *s)
+static inline int  lexer_can_go_fast( struct lexer *l, void *s)
 {
    return( mulle_uintptr_is_aligned_pointer( s) &&
-           (uintptr_t *) s < p->f_sentinel);
+           (uintptr_t *) s < l->f_sentinel);
 }
 
 
-static inline void  lexer_go_fast( struct lexer *p, void *s)
+static inline void  lexer_go_fast( struct lexer *l, void *s)
 {
    assert( mulle_uintptr_is_aligned_pointer( s));
 
-   p->f_curr = s;
+   l->f_curr = s;
 }
 
 
-static inline void   lexer_go_slow( struct lexer *p, void *s)
+static inline void   lexer_go_slow( struct lexer *l, void *s)
 {
-   p->s_curr = s;
+   l->s_curr = s;
 }
 
 

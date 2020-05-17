@@ -33,26 +33,6 @@ void   _lexer_fileheader_init( struct lexer_fileheader *header,
 }
 
 
-void   _lexer_fileheader_dump( struct lexer_fileheader *header, FILE *fp)
-{
-   fprintf( fp, "magic         : %c%c%c%c\n", (header->magic >> 24) & 0xFF,
-                                              (header->magic >> 16) & 0xFF,
-                                              (header->magic >> 8)  & 0xFF,
-                                              (header->magic >> 0)  & 0xFF);
-   fprintf( fp, "version       : %u.%u.%u\n", (header->version >> 20),
-                                              (header->version >> 8) & 0xFFF,
-                                              header->version & 0xFF);
-   fprintf( fp, "type          : %d\n", header->type);
-   fprintf( fp, "file_size     : %lld\n", (unsigned long long) header->file_size);
-
-   fprintf( fp, "ranges_size   : %lld\n", (unsigned long long) header->ranges_size);
-   fprintf( fp, "ranges_offset : 0x%llx\n", (unsigned long long) header->ranges_offset);
-
-   fprintf( fp, "tokens_size   : %lld\n", (unsigned long long) header->tokens_size);
-   fprintf( fp, "tokens_offset : 0x%llx\n", (unsigned long long) header->tokens_offset);
-}
-
-
 int   _lexer_fileheader_validate( struct lexer_fileheader *header,
                                   uint64_t length)
 {
@@ -81,8 +61,6 @@ int   _lexer_fileheader_validate( struct lexer_fileheader *header,
 //
 // this produces a lexer16_file from the lexer
 //
-
-
 static void   _loop16( struct lexer *l,
                        struct mulle_data *token_data,
                        struct mulle_data *range_data)
@@ -325,6 +303,28 @@ static inline void   *pointer_offset( void *p, intptr_t size)
    return( &((char *) p)[ size]);
 }
 
+#pragma mark - dump support
+
+void   _lexer_fileheader_dump( struct lexer_fileheader *header, FILE *fp)
+{
+   fprintf( fp, "magic         : %c%c%c%c\n", (header->magic >> 24) & 0xFF,
+                                              (header->magic >> 16) & 0xFF,
+                                              (header->magic >> 8)  & 0xFF,
+                                              (header->magic >> 0)  & 0xFF);
+   fprintf( fp, "version       : %u.%u.%u\n", (header->version >> 20),
+                                              (header->version >> 8) & 0xFFF,
+                                              header->version & 0xFF);
+   fprintf( fp, "type          : %d\n", header->type);
+   fprintf( fp, "file_size     : %lld\n", (unsigned long long) header->file_size);
+
+   fprintf( fp, "ranges_size   : %lld\n", (unsigned long long) header->ranges_size);
+   fprintf( fp, "ranges_offset : 0x%llx\n", (unsigned long long) header->ranges_offset);
+
+   fprintf( fp, "tokens_size   : %lld\n", (unsigned long long) header->tokens_size);
+   fprintf( fp, "tokens_offset : 0x%llx\n", (unsigned long long) header->tokens_offset);
+}
+
+
 
 void   _lexer_file_dump( struct lexer_file *f, FILE *fp)
 {
@@ -342,6 +342,7 @@ void   _lexer_file_dump( struct lexer_file *f, FILE *fp)
    struct lexer_filetoken16   *token16;
    struct lexer_filetoken32   *token32;
    struct lexer_filetoken64   *token64;
+   char                       *s;
 
    _lexer_fileheader_dump( &f->header, fp);
 
@@ -383,10 +384,14 @@ void   _lexer_file_dump( struct lexer_file *f, FILE *fp)
       default :  fprintf( stderr, "INVALID TYPE\n"); return;
       }
 
-      if( opcode < n_lexer_states)
-         fprintf( fp, "line=%lld opcode=%s", (long long) line, lexer_state_c_string_description( (int) opcode));
+      s = lexer_state_c_string_description( (int) opcode);
+      if( ! s)
+         s = lexer_error_c_string_description( (int) opcode);
+      if( s)
+         fprintf( fp, "line=%lld opcode=%s", (long long) line, s);
       else
          fprintf( fp, "line=%lld opcode=%ld", (long long) line, (long) opcode);
+
       if( n_ranges)
       {
          fprintf( fp, " ranges=[");

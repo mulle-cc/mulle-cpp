@@ -32,14 +32,11 @@ static inline void   lexer_cr_lf_slow( struct lexer *l, int c)
 
 #pragma mark - slow grabber support
 
-//
-// 0: is valid continuation ( has parsed lf)
-// 1: is not valid, nothing changed. we are still at '\\'
-//
 enum parse_continuation_result
 {
-   did_parse_continuation = 0,
-   just_a_backslash = 1
+   did_parse_continuation = 0,   // \<EOL> "
+   just_a_backslash = 1,         // \x or \<EOF>
+   eof_continuation = 2       // \<EOL><EOF>
 };
 
 
@@ -52,10 +49,10 @@ static enum parse_continuation_result
    uint8_t   *s2;
 
    s1 = &l->s_curr[ -1];
-   // first check that it is a valid continuation, as we expect
+   // assert that we are after a valid continuation character, as we expect
    assert( *s1 == '\\');
 
-   for( s = l->s_curr + 1; s < l->file_end;)
+   for( s = l->s_curr; s < l->file_end;)
    {
       c = *s++;
       switch( c)
@@ -64,6 +61,10 @@ static enum parse_continuation_result
       case '\n' :
          l->s_curr = s;
          lexer_cr_lf_slow( l, c);
+
+         if( l->s_curr == l->file_end)
+            return( eof_continuation);
+
          _lexer_token_split( &l->token, s1, l->s_curr);
          return( did_parse_continuation);
 
@@ -79,9 +80,11 @@ static enum parse_continuation_result
       return( just_a_backslash);
    }
 
-   // reached EOF after \\ which is ok
+   //
+   // reached EOF after \\ which we count as a single '\'
+   //
    l->s_curr = s;
-   return( did_parse_continuation);
+   return( just_a_backslash);
 }
 
 
@@ -100,13 +103,14 @@ static enum lexer_state   grab_eol_comment( struct lexer *l)
    assert( l->s_curr[ 1] == '/');
 
    l->s_curr += 2;
-   sentinel   = mulle_uintptr_next_aligned_pointer( l->s_curr);
-   if( sentinel > l->file_end)
-      sentinel = l->file_end;
+   sentinel   = l->s_curr;
 
    for(;;)
    {
 slow:
+      sentinel   = mulle_uintptr_next_aligned_pointer( sentinel);
+      if( sentinel > l->file_end)
+         sentinel = l->file_end;
       while( l->s_curr < sentinel)
       {
          c = *l->s_curr++;
@@ -123,25 +127,21 @@ slow:
          return( eof);
 
       lexer_go_fast( l, l->s_curr);
+
+      i = 0;
       for( ; l->f_curr < l->f_sentinel; l->f_curr++)
       {
          r = _mulle_uintptr_contains_ascii_lt( *l->f_curr, '\r' + 1);
-         if( ! r)
-            continue;
-
-         i          = mulle_uintptr_firstnozeroindex_shift( r);
-         l->s_curr  = &((uint8_t *) l->f_curr)[ i];
-
-         // ensure we go slow first and don't skip sentinel
-         sentinel   = mulle_uintptr_next_aligned_pointer( l->s_curr + 1);
-         if( sentinel > l->file_end)
-            sentinel = l->file_end;
-         goto slow;
+         if( r)
+         {
+            i = mulle_uintptr_firstnozeroindex_shift( r);
+            break;
+         }
       }
 
       // parse left over stuff
-      l->s_curr = (uint8_t *) l->f_curr;
-      sentinel  = l->file_end;
+      l->s_curr  = &((uint8_t *) l->f_curr)[ i];
+      sentinel   = l->s_curr + 1;
    }
 }
 
@@ -159,13 +159,17 @@ static enum lexer_state   grab_multiline_comment( struct lexer *l)
    assert( l->s_curr[ 1] == '*');
 
    l->s_curr += 2;
-   sentinel   = mulle_uintptr_next_aligned_pointer( l->s_curr);
-   if( sentinel > l->file_end)
-      sentinel = l->file_end;
+   sentinel   = l->s_curr;
 
    for(;;)
    {
 slow:
+      sentinel = mulle_uintptr_next_aligned_pointer( sentinel);
+      if( sentinel > l->file_end)
+         sentinel = l->file_end;
+
+      assert( l->s_curr <= sentinel);
+
       while( l->s_curr < sentinel)
       {
          c = *l->s_curr++;
@@ -173,11 +177,12 @@ slow:
          {
          case '\r' :
          case '\n' :
-            lexer_cr_lf_slow( l, c);
-            break;
+            lexer_cr_lf_slow( l, c); // this may advance s_curr past sentinel
+            sentinel = l->s_curr;
+            goto slow;
 
          case '*' :
-            if( l->s_curr < sentinel && *l->s_curr == '/')
+            if( l->s_curr < l->file_end && *l->s_curr == '/')
             {
                ++l->s_curr;
                return( unknown);
@@ -187,35 +192,29 @@ slow:
 
       if( l->s_curr == l->file_end)
       {
-         // comment went out of scope!
-         return( fatal);
+         l->token.opcode = truncated_multiline_comment;
+         return( eof);
       }
 
       lexer_go_fast( l, l->s_curr);
+      i = 0;
       for( ; l->f_curr < l->f_sentinel; l->f_curr++)
       {
-         r  = _mulle_uintptr_contains_ascii_lt( *l->f_curr, '*' + 1);
-//         r |= _mulle_uintptr_contains_uint8_eq( *l->f_curr, '*');
-         if( ! r)
-            continue;
-
-         // could compare r1/r2 but its tricky
-         i = mulle_uintptr_firstnozeroindex_shift( r);
-         l->s_curr  = &((uint8_t *) l->f_curr)[ i];
-
-         // ensure we go slow first and don't skip sentinel
-         sentinel   = mulle_uintptr_next_aligned_pointer( l->s_curr + 1);
-         if( sentinel > l->file_end)
-            sentinel = l->file_end;
-         goto slow;
+         // anything <= '*' we slow parse, to find */ and \r \n
+         r  = _mulle_uint64_contains_ascii_lt( *l->f_curr, '*' + 1);
+         if( r)
+         {
+            i = mulle_uintptr_firstnozeroindex_shift( r);
+            break;
+         }
       }
 
-      // parse left over stuff
-      l->s_curr = (uint8_t *) l->f_curr;
-      sentinel  = l->file_end;
+      // Continue parse in slow mode for at least one character.
+      // (Except if we are at the end)
+      l->s_curr  = &((uint8_t *) l->f_curr)[ i];
+      sentinel   = l->s_curr + 1;
    }
 }
-
 
 
 #pragma mark - slow grabbers
@@ -281,23 +280,25 @@ static enum lexer_state   grab_characters_slow( struct lexer *l)
             break;
          }
 
-         if( parse_continuation_slow( l) == just_a_backslash)
-            goto missing_closing_quote;
+         switch( parse_continuation_slow( l))
+         {
+         case did_parse_continuation : break;
+         default                     : goto missing_closing_quote;
+         }
          break;
 
       case '\'' :
          return( unknown);
       }
    }
+
+   l->token.opcode = truncated_characters;
    return( eof);
 
 missing_closing_quote:
-
-   // if we reach here, the comment wasn't closed
 unexpected_nl:
-
-unexpected_eof:
-   return( fatal);
+   l->token.opcode = truncated_characters;
+   return( unknown);
 }
 
 
@@ -337,21 +338,25 @@ static enum lexer_state   grab_string_slow( struct lexer *l)
             break;
          }
 
-         if( parse_continuation_slow( l) == just_a_backslash)
-            goto missing_closing_quote;
+         switch( parse_continuation_slow( l))
+         {
+         case did_parse_continuation : break;
+         default                     : goto missing_closing_quote;
+         }
          break;
 
       case '"' :
          return( unknown);
       }
    }
+
+   l->token.opcode = truncated_string;
    return( eof);
 
 missing_closing_quote:
-   // if we reach here, the comment wasn't closed
 unexpected_nl:
-unexpected_eof:
-   return( fatal);
+   l->token.opcode = truncated_string;
+   return( unknown);
 }
 
 
@@ -393,24 +398,22 @@ static enum lexer_state   grab_identifier_slow( struct lexer *l)
       case '\t' :
       case '\v' :
          --l->s_curr;
-         return( unknown);
+         return( whitespace);
 
       case '\\' :
-         if( parse_continuation_slow( l) == just_a_backslash)
-         {
-            --l->s_curr;
-            return( unknown);
-         }
-         continue;
+         if( parse_continuation_slow( l) == did_parse_continuation)
+            continue;
+         --l->s_curr;
+         return( unknown);
 
       default :
-         if( c >= '0' || c <= '9')
+         if( c >= '0' && c <= '9')
             continue;
-         if( c >= 'a' || c <= 'z')
+         if( c >= 'a' && c <= 'z')
             continue;
-         if( c >= 'A' || c <= 'Z')
+         if( c >= 'A' && c <= 'Z')
             continue;
-         if( c >= '_' || c <= '$')
+         if( c >= '_' && c <= '$')
             continue;
 
          --l->s_curr;
@@ -418,12 +421,6 @@ static enum lexer_state   grab_identifier_slow( struct lexer *l)
       }
    }
    return( eof);
-
-missing_closing_quote:
-   // if we reach here, the comment wasn't closed
-unexpected_nl:
-unexpected_eof:
-   return( fatal);
 }
 
 
@@ -453,6 +450,7 @@ static enum lexer_state   grab_number_slow( struct lexer *l)
       case '\r' :
       case '\n' :
          lexer_cr_lf_slow( l, c);
+         --l->s_curr;
          return( unknown);
 
       case 'e' :
@@ -469,29 +467,24 @@ static enum lexer_state   grab_number_slow( struct lexer *l)
          break;
 
       case '\\' :
-         if( parse_continuation_slow( l) == just_a_backslash)
-            return( unknown);
-         continue;
+         if( parse_continuation_slow( l) == did_parse_continuation)
+            continue;
+         --l->s_curr;
+         return( unknown);
 
       default :
-         if( c >= '0' || c <= '9')
+         if( c >= '0' && c <= '9')
             break;
-         if( c >= 'a' || c <= 'z')
+         if( c >= 'a' && c <= 'z')
             break;
-         if( c >= 'A' || c <= 'Z')
+         if( c >= 'A' && c <= 'Z')
             break;
+         --l->s_curr;
          return( unknown);
       }
    }
    return( eof);
-
-missing_closing_quote:
-   // if we reach here, the comment wasn't closed
-unexpected_nl:
-unexpected_eof:
-   return( fatal);
 }
-
 
 
 static enum lexer_state   grab_whitespace_slow( struct lexer *l)
@@ -506,6 +499,7 @@ static enum lexer_state   grab_whitespace_slow( struct lexer *l)
       case '\r' :
       case '\n' :
          lexer_cr_lf_slow( l, c);
+         continue;
 
       case ' '  :
       case '\t' :
@@ -515,8 +509,8 @@ static enum lexer_state   grab_whitespace_slow( struct lexer *l)
       case '\\' :
          if( parse_continuation_slow( l) == did_parse_continuation)
             continue;
-         return( unknown);
       }
+      --l->s_curr;
       return( unknown);
    }
    return( eof);
@@ -526,8 +520,7 @@ static enum lexer_state   grab_whitespace_slow( struct lexer *l)
 #pragma mark - always slow grabbers
 
 //
-// this will likely blow up to do more
-// like #include handling and so on
+//
 //
 static enum lexer_state   grab_unknown( struct lexer *l)
 {
@@ -571,8 +564,8 @@ static enum lexer_state   grab_unknown( struct lexer *l)
          break;
 
       case '.'  :
-         c = lexer_peek_slow( l);
-         if( c < '0' || c > '9')
+         d = lexer_peek_slow( l);
+         if( d < '0' || d > '9')
             break;
          // fall thru
       case '0'  :
@@ -597,8 +590,17 @@ static enum lexer_state   grab_unknown( struct lexer *l)
          return( string);
 
       case '\\'  :
-         if( parse_continuation_slow( l) == did_parse_continuation)  // useless but so what
+         switch( parse_continuation_slow( l))
+         {
+         case eof_continuation :
+            l->token.opcode = misplaced_continuation;
+            return( eof);
+         case just_a_backslash :
+            break;
+         case did_parse_continuation :
             continue;
+         }
+         break;
 
       case '-' :  // and for --, -=, ->
          d = lexer_peek_slow( l);
@@ -653,7 +655,7 @@ static enum lexer_state   grab_unknown( struct lexer *l)
             d = lexer_peek_slow( l);
             if( d == '=')
             {
-               l->token.opcode = (c << 16) | (c << 8) | d;
+               l->token.opcode = (c == '<')  ? lexer_lt_lt_eq : lexer_gt_gt_eq;
                ++l->s_curr;
                return( unknown);
             }
@@ -673,8 +675,8 @@ static enum lexer_state   grab_unknown( struct lexer *l)
          if( preceeding < l->file_start || *preceeding == '\r' || *preceeding == '\n')
          {
             /* special line for cpp */
-            l->token.opcode = c;
-            return( cpp);
+            l->token.opcode = cpp;
+            return( unknown);
          }
          break;
 
@@ -690,7 +692,12 @@ static enum lexer_state   grab_unknown( struct lexer *l)
          // promote "junk" to 256+ so we have room for state values
 
          if( c < 0x20)
-            c += 0x100;
+         {
+            if( c == 0)
+               c = zero_character;
+            else
+               c += 0x100;
+         }
       }
 
       //
@@ -708,6 +715,7 @@ static enum lexer_state   reached_eof( struct lexer *l)
 {
    _lexer_rangearray_reset( &l->token.ranges);
    l->token.opcode = eof;
+   l->token.line   = l->line;
    lexer_call_output( l);
 
    longjmp( l->env, 2); // -> 0
@@ -722,7 +730,6 @@ static enum lexer_state   reached_fatal( struct lexer *l)
 
 
 #pragma mark - loop
-
 
 // alternative ideas:
 // 1) Create a fast "grab line" parser returning a range
@@ -804,6 +811,7 @@ void   lexer_init( struct lexer *l, mulle_utf8_t *s, uintptr_t length)
    l->functions[ fatal]             = reached_fatal;
 }
 
+
 void   lexer_done( struct lexer *l)
 {
    _lexer_token_done( &l->token);
@@ -831,10 +839,10 @@ uint64_t   _lexer_token_hash( struct lexer_token *t)
 
 int   lexer_write( struct lexer *l, char *filename)
 {
-   struct lexer_filecomposer  composer;
-   ptrdiff_t                  source_size;
-   int                        type;
-   int                        rval;
+   struct lexer_filecomposer   composer;
+   ptrdiff_t                   source_size;
+   int                         type;
+   int                         rval;
 
    source_size = l->file_end - l->file_start;
    type = 32;
@@ -866,6 +874,7 @@ int   lexer_read( struct lexer *l, char *filename)
       return( -1);
 
    // run until we hit eof or fatal
+   // fatal doesn't happen anymore though.
    rval = setjmp( l->env);
    if( rval)
       return( rval - 2);

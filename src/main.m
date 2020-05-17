@@ -36,8 +36,8 @@ static void  usage( char *format, ...)
 "\n"
 "Options:\n"
 "--debug-tokens            : print token file contents\n"
-"--debug-token-stream      : print token stream\n"
-"--debug-token-file        : print contents of the read token file \n"
+"--debug-token-stream      : scan <sourcefile> as a --debug-tokens stream\n"
+"--debug-token-file        : print contents of [tokenfile] \n"
 "--dump-titled             : embellish the dump with title strings\n"
 "--dump-definitions        : dump accumulated definitions\n"
 "--dump-builtin-includes   : dump builtin #include paths\n"
@@ -364,8 +364,12 @@ done:
    {
       [cpp dumpToFILE:stdout
               options:dumpOptions];
+      if( i == argc)
+         return( 0);
    }
 
+   if( i == argc)
+      usage( "Missing source file argument");
    //
    // We are not parsing stdin, since it can't be memory mapped.
    // Supporting stdin will also lead to the desire of wanting pipe behaviour.

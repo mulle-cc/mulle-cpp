@@ -68,13 +68,17 @@ static inline struct lexer_range *
 {
    struct lexer_range   *range;
 
-   assert( s1 < s2);
-
    range = _lexer_rangearray_get_last( &t->ranges);
+   if( range->start == s1)
+   {
+      range->start = s2;
+      return( range);
+   }
 
    //
    // If the first range would be empty, then reuse it ?
    // This would probably suck for reconstitution of original source though
+   // We allow start == s1 for <EOL>\<EOL>
    //
    assert( range->start < s1);
    range->end   = s1;
@@ -85,19 +89,20 @@ static inline struct lexer_range *
 }
 
 
-static inline uintptr_t
+static inline struct lexer_range *
    _lexer_token_end( struct lexer_token *t,  mulle_utf8_t *s)
 {
    struct lexer_range   *range;
 
    range = _lexer_rangearray_get_last( &t->ranges);
-   if( (uint8_t *) s > range->start)
+   if( s != range->start)
    {
       range->end = s;
-      return( 1);
+      return( range);
    }
 
-   return( _lexer_rangearray_get_count( &t->ranges) > 1);
+   _lexer_rangearray_remove_last( &t->ranges);
+   return( lexer_rangearray_get_last( &t->ranges));
 }
 
 

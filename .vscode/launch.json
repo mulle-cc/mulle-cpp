@@ -5,7 +5,7 @@
             "name": "Debug mulle-cpp",
             "type": "cppdbg",
             "request": "launch",
-            "args": [ "--write-token-file", "x", "y" ],
+            "args": [ "--debug-tokens", "random-32K.bin" ],
             "stopAtEntry": false,
             "cwd": "${workspaceFolder}",
             "environment": [],

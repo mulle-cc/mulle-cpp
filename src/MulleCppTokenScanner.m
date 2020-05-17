@@ -9,35 +9,6 @@
 
 @implementation MulleCppTokenScanner
 
-static int   lexer_state_for_c_string( uint8_t *s)
-{
-   if( ! *s || ! s[1])
-      return( -1);
-
-   switch( s[ 1])
-   {
-   case '_' : return( ! strncmp( (char *) s, "C_COMMENT", 9)    ? multiline_comment : -1);
-   case 'A' : return( ! strncmp( (char *) s, "FATAL", 5)        ? fatal : -1);
-   case 'D' : return( ! strncmp( (char *) s, "IDENTIFIER", 10)  ? identifier : -1);
-   case 'H' :
-      switch( s[ 0])
-      {
-      case 'C' :
-         return( ! strncmp( (char *) s, "CHARACTERS", 10)  ? characters : -1);
-      case 'W' :
-         return( ! strncmp( (char *) s, "WHITESPACE", 10)  ? whitespace : -1);
-      }
-      break;
-   case 'N' : return( ! strncmp( (char *) s, "UNKNOWN", 7)      ? unknown : -1);
-   case 'O' : return( ! strncmp( (char *) s, "EOF", 3)          ? eof : -1);
-   case 'R' : return( ! strncmp( (char *) s, "PREPROCESS", 10)  ? cpp : -1);
-   case 'P' : return( ! strncmp( (char *) s, "CPP_COMMENT", 11) ? eol_comment : -1);
-   case 'T' : return( ! strncmp( (char *) s, "STRING", 6)       ? string : -1);
-   case 'U' : return( ! strncmp( (char *) s, "NUMBER", 6)       ? number : -1);
-   }
-   return( -1);
-}
-
 
 //
 // tailored to CppTokenPrinter. Doesn't do hex decode
@@ -140,6 +111,9 @@ static int   scan_line( uint8_t *s, uint8_t *sentinel)
    cstring++;
 
    state = lexer_state_for_c_string( s);
+   if( state == -1)
+      state = lexer_error_for_c_string( s);
+
    switch( state)
    {
    case -1 :

@@ -44,25 +44,26 @@ struct lexer
 };
 
 
-void   lexer_init( struct lexer *p, mulle_utf8_t *s, uintptr_t length);
-int    lexer_loop( struct lexer *p);
-void   lexer_done( struct lexer *p);
+void   lexer_init( struct lexer *l, mulle_utf8_t *s, uintptr_t length);
+int    lexer_loop( struct lexer *l);
+void   lexer_done( struct lexer *l);
 
 
-static inline void   lexer_call_output( struct lexer *p)
+static inline void   lexer_call_output( struct lexer *l)
 {
-   (*p->output)( p->output_self, p->output_sel, &p->token);
+   assert( l->token.state != unknown);
+   (*l->output)( l->output_self, l->output_sel, &l->token);
 }
 
 
-static inline void   lexer_set_output( struct lexer *p,
+static inline void   lexer_set_output( struct lexer *l,
                                        lexer_outputcallback *callback,
                                        void *self,
                                        uint32_t sel)
 {
-   p->output      = callback;
-   p->output_self = self;
-   p->output_sel  = sel;
+   l->output      = callback;
+   l->output_self = self;
+   l->output_sel  = sel;
 }
 
 int   lexer_read( struct lexer *l, char *filename);

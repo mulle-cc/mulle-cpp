@@ -14,7 +14,7 @@
 struct lexer_range
 {
    mulle_utf8_t   *start;
-   mulle_utf8_t   *end;
+   mulle_utf8_t   *end;       // end is exclusive: end - start == length
 };
 
 
@@ -104,6 +104,13 @@ static inline struct lexer_range *
    _lexer_rangearray_get_last( struct lexer_rangearray *array)
 {
    return( _mulle_structarray_get_last( &array->_array));
+}
+
+
+static inline void
+   _lexer_rangearray_remove_last( struct lexer_rangearray *array)
+{
+   _mulle_structarray_remove_last( &array->_array);
 }
 
 

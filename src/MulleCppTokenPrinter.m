@@ -10,14 +10,15 @@
 @implementation MulleCppTokenPrinter
 
 
-static void   print_as_cstring( uint8_t *s, int len)
+static void   print_as_cstring( mulle_utf8_t *s, int len)
 {
-   uint8_t   *sentinel;
+   mulle_utf8_t   *sentinel;
+   int            c;
 
-   putchar( '\"');
-   for( sentinel = &s[ len]; s < sentinel; ++s)
+   for( sentinel = &s[ len]; s < sentinel;)
    {
-      switch( *s)
+      c = *s++;
+      switch( c)
       {
       case '\a' : putchar( '\\'); putchar( 'a');  break;
       case '\b' : putchar( '\\'); putchar( 'b');  break;
@@ -31,19 +32,18 @@ static void   print_as_cstring( uint8_t *s, int len)
       case '"'  : putchar( '\\'); putchar( '"');  break;
       case '\\' : putchar( '\\'); putchar( '\\'); break;
       default   :
-         if( isprint( *s))
+         if( isprint( c))
          {
-            putchar( *s);
+            putchar( c);
             break;
          }
          putchar( '\\');
-         putchar( ((*s >> 6) & 007) + '0');
-         putchar( ((*s >> 3) & 007) + '0');
-         putchar( (*s & 007)        + '0');
+         putchar( ((c >> 6) & 007) + '0');
+         putchar( ((c >> 3) & 007) + '0');
+         putchar( (c & 007)        + '0');
          break;
       }
    }
-   putchar( '\"');
 }
 
 
@@ -51,23 +51,40 @@ static void   print_as_cstring( uint8_t *s, int len)
 {
    struct lexer_range                  *range;
    struct lexer_rangearrayenumerator   rover;
+   char                                *s;
+   char                                *sep;
 
-   printf( "%s:", lexer_state_c_string_description( t->state));
-   rover = lexer_rangearray_enumerate( &t->ranges);
-   while( (range = _lexer_rangearrayenumerator_next( &rover)))
+   s = lexer_state_c_string_description( t->state);
+   if( ! s)
+      s = lexer_error_c_string_description( t->opcode);
+   if( s)
+      printf( "%s:", s);
+   else
+      printf( "%d:", (int) t->opcode);
+
+   if( _lexer_rangearray_get_usedsize( &t->ranges))
    {
-      switch( t->state)
-      {
-      case characters :
-      case string     :
-         print_as_cstring( &range->start[ 1], (int) (range->end - range->start) - 2);
-         break;
+      putchar( '\"');
 
-      default :
-         print_as_cstring( range->start, (int) (range->end - range->start));
+      sep   = "";
+      rover = lexer_rangearray_enumerate( &t->ranges);
+      while( (range = _lexer_rangearrayenumerator_next( &rover)))
+      {
+         switch( t->state)
+         {
+         case characters :
+         case string     :
+            print_as_cstring( &range->start[ 1], (int) (range->end - range->start) - 2);
+            break;
+
+         default :
+            print_as_cstring( range->start, (int) (range->end - range->start));
+         }
       }
+      lexer_rangearrayenumerator_done( &rover);
+
+      putchar( '\"');
    }
-   lexer_rangearrayenumerator_done( &rover);
 
    printf( "\n");
 }

@@ -4,14 +4,8 @@
 
 #include "version.h"
 
-#import "MulleCpp.h"
-#import "MulleCppSourceFile.h"
-#import "MulleCppTokenFile.h"
-#import "MulleCpp+Lexer.h"
-#import "MulleCppTokenPrinter.h"
-#import "MulleCppTokenScanner.h"
-#include "lexer-file.h"
-
+#import <MulleCPreprocessor/MulleCPreprocessor.h>
+#include <mulle-lexer/mulle-lexer.h>
 #include <stdarg.h>
 
 
@@ -261,7 +255,7 @@ int  main( int argc, char *argv[])
    BOOL                 outputTokenFile;
    int                  rval;
 
-   cpp             = [MulleCpp object];
+   cpp             = [[MulleCpp new] autorelease];
    dumpOptions     = 0;
    debugOptions    = 0;
    i               = 0;
@@ -379,13 +373,14 @@ done:
    sourceFile = nil;
    if( i < argc)
    {
-      input = [[NSFileManager defaultManager] stringWithFileSystemRepresentation:argv[ i]
-                                                                          length:-1];
+      s     = argv[ i];
+      input = [[NSFileManager defaultManager] stringWithFileSystemRepresentation:s
+                                                                          length:strlen( s)];
 
       sourceFile = [MulleCppSourceFile objectWithPath:input];
       if( ! sourceFile)
       {
-         fprintf( stderr, "file \"%s\" not found\n", argv[ i]);
+         fprintf( stderr, "file \"%s\" not found\n", s);
          exit( 1);
       }
       ++i;
@@ -394,14 +389,15 @@ done:
    tokenFile = nil;
    if( i < argc)
    {
-      tokenFilePath = [[NSFileManager defaultManager] stringWithFileSystemRepresentation:argv[ i]
-                                                                                  length:-1];
+      s             = argv[ i];
+      tokenFilePath = [[NSFileManager defaultManager] stringWithFileSystemRepresentation:s
+                                                                                  length:strlen( s)];
       if( ! outputTokenFile)
       {
          tokenFile = [MulleCppTokenFile objectWithPath:tokenFilePath];
          if( ! tokenFile)
          {
-            fprintf( stderr, "file \"%s\" not found\n", argv[ i]);
+            fprintf( stderr, "file \"%s\" not found\n", s);
             exit( 1);
          }
       }

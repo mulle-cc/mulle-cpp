@@ -18,7 +18,6 @@ src/reflect/_mulle-cpp-include-private.h
 set( PRIVATE_HEADERS
 src/import-private.h
 src/include-private.h
-src/lexer-private.h
 )
 
 set( PUBLIC_GENERATED_HEADERS
@@ -27,25 +26,8 @@ src/reflect/_mulle-cpp-include.h
 )
 
 set( PUBLIC_HEADERS
-src/MulleCppFile.h
-src/MulleCpp+Lexer.h
-src/MulleCppSourceFile.h
-src/MulleCppTokenFile.h
-src/MulleCppTokenPrinter.h
-src/MulleCppTokenScanner.h
-src/MulleCpp.h
 src/import.h
 src/include.h
-src/lexer-filecomposer.h
-src/lexer-file.h
-src/lexer-filerange.h
-src/lexer-filetoken.h
-src/lexer.h
-src/lexer-range.h
-src/lexer-token.h
-src/lexer-types.h
-src/mulle-bitoperations.h
-src/mulle-c-escapes.h
 src/version.h
 )
 

@@ -12,8 +12,12 @@
 #ifndef _mulle_cpp_import_private_h__
 #define _mulle_cpp_import_private_h__
 
-#include "_mulle-cpp-include-private.h"
-
 /* no headers */
+
+#ifdef __has_include
+# if __has_include( "_mulle-cpp-include.h")
+#  include "_mulle-cpp-include-private.h"
+# endif
+#endif
 
 #endif

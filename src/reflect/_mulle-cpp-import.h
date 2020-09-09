@@ -12,16 +12,20 @@
 #ifndef _mulle_cpp_import_h__
 #define _mulle_cpp_import_h__
 
-// How to tweak the following MulleFoundation #import
-//    remove:          `mulle-sourcetree mark MulleFoundation no-header`
-//    rename:          `mulle-sourcetree mark MulleFoundation set include whatever.h`
-//    toggle #import:  `mulle-sourcetree mark MulleFoundation [no-]import`
-//    toggle public:   `mulle-sourcetree mark MulleFoundation [no-]public`
-//    toggle optional: `mulle-sourcetree mark MulleFoundation [no-]require`
-//    remove for os:   `mulle-sourcetree mark MulleFoundation no-os-<osname>`
-# import <MulleFoundation/MulleFoundation.h>   // MulleFoundation
+// How to tweak the following MulleCPreprocessor #import
+//    remove:          `mulle-sourcetree mark MulleCPreprocessor no-header`
+//    rename:          `mulle-sde dependency|library set MulleCPreprocessor include whatever.h`
+//    toggle #import:  `mulle-sourcetree mark MulleCPreprocessor [no-]import`
+//    toggle public:   `mulle-sourcetree mark MulleCPreprocessor [no-]public`
+//    toggle optional: `mulle-sourcetree mark MulleCPreprocessor [no-]require`
+//    remove for os:   `mulle-sourcetree mark MulleCPreprocessor no-os-<osname>`
+# import <MulleCPreprocessor/MulleCPreprocessor.h>   // MulleCPreprocessor
 
-#include "_mulle-cpp-include.h"
+#ifdef __has_include
+# if __has_include( "_mulle-cpp-include.h")
+#  include "_mulle-cpp-include.h"
+# endif
+#endif
 
 
 #endif

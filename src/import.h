@@ -15,6 +15,12 @@
    sourcetree, then you don't need it.
  */
 
-#import "_mulle-cpp-import.h"
+#define XXH_STATIC_LINKING_ONLY
+
+#ifdef USE_APPLE_FOUNDATION
+# import <Foundation/Foundation.h>
+#else
+# import "_mulle-cpp-import.h"
+#endif
 
 /* You can add some more import statements here */

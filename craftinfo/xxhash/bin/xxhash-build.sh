@@ -104,7 +104,8 @@ build_main()
    # set CFLAGS, LDFLAGS for CONFIGURATION (-DDEBUG ?)
    # set CFLAGS, LDFLAGS for SDK (darwin --isysroot)
    #
-   exekutor make
+   logging_tee_eval_exekutor "${LOGFILE}" "${TEEFILE}" \
+       make
 }
 
 
@@ -130,9 +131,12 @@ install_main()
    # exekutor mkdir -p "${PREFIX}/include/async"
    # exekutor cp async/async*.h "${PREFIX}/include/async"
 
-   exekutor mkdir -p "${PREFIX}/include/xxhash"
-   exekutor cp libxxhash.a "${PREFIX}/lib/"
-   exekutor cp *.h "${PREFIX}/include/xxhash/"
+   logging_tee_eval_exekutor "${LOGFILE}" "${TEEFILE}" \
+      mkdir -p "${PREFIX}/include/xxhash"
+   logging_tee_eval_exekutor "${LOGFILE}" "${TEEFILE}" \
+      cp libxxhash.a "${PREFIX}/lib/"
+   logging_tee_eval_exekutor "${LOGFILE}" "${TEEFILE}" \
+      cp *.h "${PREFIX}/include/xxhash/"
 }
 
 
@@ -142,6 +146,8 @@ main()
    local SDK=""
    local PREFIX="/tmp"
    local KITCHEN_DIR="kitchen"
+   local LOGFILE
+   local TEEFILE
 
    while [ "$#" -ne 0 ]
    do
@@ -177,6 +183,20 @@ main()
             KITCHEN_DIR="$1"
          ;;
 
+         --logfile)
+            [ $# -eq 1 ] && fail "Missing argument to \"$1\""
+            shift
+
+            LOGFILE="$1"
+         ;;
+
+         --teefile)
+            [ $# -eq 1 ] && fail "Missing argument to \"$1\""
+            shift
+
+            TEEFILE="$1"
+         ;;
+
          --platform)
             [ $# -eq 1 ] && fail "Missing argument to \"$1\""
             shift
@@ -205,6 +225,21 @@ main()
 
    options_setup_trace "${MULLE_TRACE}"
 
+   if [ -z "${TEEFILE}" ]
+   then
+      if [ "${MULLE_FLAG_LOG_VERBOSE}" ]
+      then
+         TEEFILE="/dev/stderr"
+      else
+         TEEFILE="/dev/null"
+      fi
+   fi
+
+   if [ -z "${LOGFILE}" ]
+   then
+      LOGFILE="/dev/null"
+   fi
+
    # see with -ls
    if [ "${MULLE_FLAG_LOG_SETTINGS}" = 'YES' ]
    then
@@ -214,6 +249,8 @@ main()
       log_trace2 "PREFIX        = \"${PREFIX}\""
       log_trace2 "PWD           = \"${PWD}\""
       log_trace2 "SDK           = \"${SDK}\""
+      log_trace2 "TEEFILE       = \"${TEEFILE}\""
+      log_trace2 "LOGFILE       = \"${LOGFILE}\""
    fi
 
    local cmd

@@ -1,0 +1,3 @@
+# needs to work with BSD sed
+# sed -e '/__DATE__/,+2d' -e '/__TIME__/,+2d' | diff "$@"
+sed -e '/__DATE__/,/);/d' -e '/__TIME__/,/);/d' | diff "$@"

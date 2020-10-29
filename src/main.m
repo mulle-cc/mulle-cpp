@@ -29,6 +29,7 @@ static void  usage( char *format, ...)
 "   happens.\n"
 "\n"
 "Options:\n"
+"--debug-lexer             : print basic tokens during lexing\n"
 "--debug-tokens            : print token file contents\n"
 "--debug-token-stream      : scan <sourcefile> as a --debug-tokens stream\n"
 "--debug-token-file        : print contents of [tokenfile] \n"
@@ -86,11 +87,12 @@ static NSString  *
                           argc:(int) argc
                           argv:(char **) argv
 {
-   char       *s;
-   char       *value;
-   NSString   *definition;
-   NSString   *identifier;
-   size_t     s_len;
+   MulleCppMacro   *macro;
+   char            *s;
+   char            *value;
+   NSString        *definition;
+   NSString        *identifier;
+   size_t          s_len;
 
    s     = &argv[ i][ 2];  // skip -D
    s     = _get_identifier_from_rest_or_next_argument( s, &i, argc, argv);
@@ -111,9 +113,21 @@ static NSString  *
 
    identifier = [[[NSString alloc] initWithCString:s
                                             length:s_len] autorelease];
-   definition = value ? [NSString stringWithCString:value] : @"1";
-   [self define:identifier
-         value:definition];
+   macro = [MulleCppMacro object];
+   [macro setName:identifier];
+   if( ! value)
+      value = "1";
+   {
+      MulleCppTranslationUnit   *tu;
+      NSArray                   *tokens;
+
+      tu     = [[[MulleCppTranslationUnit alloc] initWithCString:value] autorelease];
+      tokens = [tu allObjects];
+      [macro setTokens:tokens];
+   }
+
+   [self setMacro:macro
+           forKey:identifier];
    return( i);
 }
 
@@ -134,6 +148,8 @@ static NSString  *
 
 NSUInteger  parse_debug_options( char *s)
 {
+   if( ! strcmp( s, "debug-lexer"))
+      return( MulleCppDebugLexer);
    if( ! strcmp( s, "debug-tokens"))
       return( MulleCppDebugTokens);
    if( ! strcmp( s, "debug-token-stream"))
@@ -219,11 +235,8 @@ NSUInteger  parse_dump_options( char *s)
    char       *s;
 
    s          = &argv[ i][ 2];  // skip -U
-   identifier = get_identifier_from_rest_or_next_argument( s,
-                                                           &i,
-                                                           argc,
-                                                           argv);
-   [self undefine:identifier];
+   identifier = get_identifier_from_rest_or_next_argument( s, &i, argc, argv);
+   [self removeMacroForKey:identifier];
    return( i);
 }
 
@@ -243,6 +256,7 @@ int  main( int argc, char *argv[])
 {
    MulleCpp             *cpp;
    MulleCppSourceFile   *sourceFile;
+   MulleCppToken        *token;
    MulleCppTokenFile    *tokenFile;
    NSData               *data;
    int                  i;
@@ -254,6 +268,8 @@ int  main( int argc, char *argv[])
    NSString             *tokenFilePath;
    BOOL                 outputTokenFile;
    int                  rval;
+   lexer_opcode_t       opcode;
+   lexer_opcode_t       prev_opcode;
 
    cpp             = [[MulleCpp new] autorelease];
    dumpOptions     = 0;
@@ -362,26 +378,27 @@ done:
          return( 0);
    }
 
-   if( i == argc)
-      usage( "Missing source file argument");
    //
    // We are not parsing stdin, since it can't be memory mapped.
    // Supporting stdin will also lead to the desire of wanting pipe behaviour.
    // We can keep the preprocessor much simpler by just looking at memory
-   // mapped files
+   // mapped files. If we ever need stdin, we slurp it in unto EOF and then
+   // start the lex. Or demand page somehow (LOL)
    //
    sourceFile = nil;
    if( i < argc)
    {
       s     = argv[ i];
-      input = [[NSFileManager defaultManager] stringWithFileSystemRepresentation:s
-                                                                          length:strlen( s)];
-
-      sourceFile = [MulleCppSourceFile objectWithPath:input];
-      if( ! sourceFile)
+      if( strcmp( s, "-"))
       {
-         fprintf( stderr, "file \"%s\" not found\n", s);
-         exit( 1);
+         input = [[NSFileManager defaultManager] stringWithFileSystemRepresentation:s
+                                                                             length:-1];
+         sourceFile = [cpp sourceFileNamed:input];
+         if( ! sourceFile)
+         {
+            fprintf( stderr, "file \"%s\" not found\n", s);
+            exit( 1);
+         }
       }
       ++i;
    }
@@ -389,9 +406,9 @@ done:
    tokenFile = nil;
    if( i < argc)
    {
-      s             = argv[ i];
+      s = argv[ i];
       tokenFilePath = [[NSFileManager defaultManager] stringWithFileSystemRepresentation:s
-                                                                                  length:strlen( s)];
+                                                                                  length:-1];
       if( ! outputTokenFile)
       {
          tokenFile = [MulleCppTokenFile objectWithPath:tokenFilePath];
@@ -404,23 +421,32 @@ done:
       ++i;
    }
 
+   if( debugOptions & MulleCppDebugLexer)
+      [cpp setDebugLexer:YES];
+
    if( i != argc)
       usage( "Superflous parameter %s", argv[ i]);
 
+   if( ! sourceFile)
+      sourceFile = [[[MulleCppSourceFile alloc] initWithStandardInput] autorelease];
+   [sourceFile setCpp:cpp];
+   [sourceFile setDebug:[cpp debugLexer]];
+
+
+/*
    if( debugOptions & MulleCppDebugTokenFile)
-   {
       _lexer_file_dump( [tokenFile lexerFile], stderr);
-   }
 
    if( debugOptions & MulleCppDebugTokens)
    {
       [cpp setTarget:[MulleCppTokenPrinter class]];
       [cpp setAction:@selector( printToken:)];
    }
-
+*/
    if( debugOptions & MulleCppDebugTokenStream)
       return( [MulleCppTokenScanner scanTokenStream:[sourceFile data]]);
 
+/*
    if( outputTokenFile)
    {
       if( ! tokenFilePath)
@@ -429,9 +455,59 @@ done:
       rval = [cpp lexSourceFile:sourceFile
             outputTokenFilePath:tokenFilePath];
    }
-   else
-      rval = [cpp lexSourceFile:sourceFile
-                      tokenFile:tokenFile];
+*/
+   [sourceFile setTokenizesWhitespaceAndComments:YES];
 
-   return( rval);
+/*
+ * https://gcc.gnu.org/onlinedocs/cpp/Preprocessor-Output.html#Preprocessor-Output
+ * This is was is printed when you cc -E a x.c file containing #include "x.h"
+ * Notice, that the included file is only shown being opened not
+ * being closed. The file that one returns to is being shown
+ * though.
+ * MEMO: We don't have to support flag '4'
+ *       I don't think we need built-in and command-line.
+# 1 "x.c"
+# 1 "<built-in>" 1
+# 1 "<built-in>" 3
+# 362 "<built-in>" 3
+# 1 "<command line>" 1
+# 1 "<built-in>" 2
+# 1 "x.c" 2
+# 1 "./x.h" 1
+# 2 "x.c" 2
+
+ * When we use a system include cc -E -isystem /tmp x.c containing #include <x.h>
+
+# 1 "x.c"
+# 1 "x.c" 2
+# 1 "/tmp/x.h" 1 3
+# 2 "x.c" 2
+*/
+   token = nil;
+   opcode = unknown;
+   while( prev_opcode = opcode, token = [sourceFile nextObject])
+   {
+      opcode = [token opcode];
+      switch( opcode)
+      {
+      case eol_comment       :
+         continue;
+
+      case multiline_comment :
+         putchar( ' ');
+         continue;
+
+      case whitespace :
+         if( prev_opcode == newline)
+            [token fprintf:stdout];
+         else
+            putchar( ' ');
+         break;
+
+      default :
+         [token fprintf:stdout];
+      }
+   }
+
+   return( 0);
 }

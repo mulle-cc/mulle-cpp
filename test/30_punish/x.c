@@ -1,6 +1,2 @@
-#include "truncated-comment.c"
-
-*/
-
-int  x;
-
+x\              
+x

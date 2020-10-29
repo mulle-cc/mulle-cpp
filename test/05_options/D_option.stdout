@@ -1,4 +1,28 @@
 {
-    BAR = 1;
-    FOO = "X Y";
+    BAR = (
+        1
+    );
+    FOO = (
+        X,
+        Y
+    );
+    "__FILE__" = (
+        "<empty>"
+    );
+    "__LINE__" = (
+        0
+    );
+    "__OBJC__" = (
+        1
+    );
+    "__STDC_HOSTED__" = (
+        1
+    );
+    "__STDC_VERSION__" = (
+        201112
+    );
+    "__STDC__" = (
+        1
+    );
+    defined = ();
 }

@@ -8,7 +8,7 @@ endif()
 
 #
 # Generated from sourcetree: MulleFoundation-startup;no-dynamic-link,no-header,no-intermediate-link;
-# Disable with: `mulle-sourcetree mark MulleFoundation-startup no-link`
+# Disable with: `mulle-sourcetree mark MulleFoundation-startup no-header`
 #
 if( NOT MULLE_FOUNDATION_STARTUP_LIBRARY)
    find_library( MULLE_FOUNDATION_STARTUP_LIBRARY NAMES ${CMAKE_STATIC_LIBRARY_PREFIX}MulleFoundation-startup${CMAKE_STATIC_LIBRARY_SUFFIX} MulleFoundation-startup NO_CMAKE_SYSTEM_PATH NO_SYSTEM_ENVIRONMENT_PATH)
@@ -93,7 +93,7 @@ endif()
 
 #
 # Generated from sourcetree: mulle-container;no-all-load,no-import,no-singlephase;
-# Disable with: `mulle-sourcetree mark mulle-container no-link`
+# Disable with: `mulle-sourcetree mark mulle-container no-header`
 #
 if( NOT MULLE_CONTAINER_LIBRARY)
    find_library( MULLE_CONTAINER_LIBRARY NAMES ${CMAKE_STATIC_LIBRARY_PREFIX}mulle-container${CMAKE_STATIC_LIBRARY_SUFFIX} mulle-container NO_CMAKE_SYSTEM_PATH NO_SYSTEM_ENVIRONMENT_PATH)
@@ -161,7 +161,7 @@ endif()
 
 #
 # Generated from sourcetree: mulle-buffer;no-all-load,no-import,no-singlephase;
-# Disable with: `mulle-sourcetree mark mulle-buffer no-link`
+# Disable with: `mulle-sourcetree mark mulle-buffer no-header`
 #
 if( NOT MULLE_BUFFER_LIBRARY)
    find_library( MULLE_BUFFER_LIBRARY NAMES ${CMAKE_STATIC_LIBRARY_PREFIX}mulle-buffer${CMAKE_STATIC_LIBRARY_SUFFIX} mulle-buffer NO_CMAKE_SYSTEM_PATH NO_SYSTEM_ENVIRONMENT_PATH)
@@ -229,7 +229,7 @@ endif()
 
 #
 # Generated from sourcetree: mulle-utf;no-all-load,no-import,no-singlephase;
-# Disable with: `mulle-sourcetree mark mulle-utf no-link`
+# Disable with: `mulle-sourcetree mark mulle-utf no-header`
 #
 if( NOT MULLE_UTF_LIBRARY)
    find_library( MULLE_UTF_LIBRARY NAMES ${CMAKE_STATIC_LIBRARY_PREFIX}mulle-utf${CMAKE_STATIC_LIBRARY_SUFFIX} mulle-utf NO_CMAKE_SYSTEM_PATH NO_SYSTEM_ENVIRONMENT_PATH)
@@ -297,7 +297,7 @@ endif()
 
 #
 # Generated from sourcetree: mulle-lexer;no-all-load,no-import,no-singlephase;
-# Disable with: `mulle-sourcetree mark mulle-lexer no-link`
+# Disable with: `mulle-sourcetree mark mulle-lexer no-header`
 #
 if( NOT MULLE_LEXER_LIBRARY)
    find_library( MULLE_LEXER_LIBRARY NAMES ${CMAKE_STATIC_LIBRARY_PREFIX}mulle-lexer${CMAKE_STATIC_LIBRARY_SUFFIX} mulle-lexer NO_CMAKE_SYSTEM_PATH NO_SYSTEM_ENVIRONMENT_PATH)
@@ -365,7 +365,7 @@ endif()
 
 #
 # Generated from sourcetree: MulleCPreprocessor;no-singlephase;
-# Disable with: `mulle-sourcetree mark MulleCPreprocessor no-link`
+# Disable with: `mulle-sourcetree mark MulleCPreprocessor no-header`
 #
 if( NOT MULLE_C_PREPROCESSOR_LIBRARY)
    find_library( MULLE_C_PREPROCESSOR_LIBRARY NAMES ${CMAKE_STATIC_LIBRARY_PREFIX}MulleCPreprocessor${CMAKE_STATIC_LIBRARY_SUFFIX} MulleCPreprocessor NO_CMAKE_SYSTEM_PATH NO_SYSTEM_ENVIRONMENT_PATH)

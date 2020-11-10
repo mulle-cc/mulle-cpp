@@ -1,4 +1,4 @@
 (
-    "${PWD}/whatever",
-    "${PWD}/notfirst"
+    whatever,
+    notfirst
 )

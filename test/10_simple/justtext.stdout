@@ -1,0 +1,2 @@
+# 1 "justtext.h" 1
+typedef char *foo;

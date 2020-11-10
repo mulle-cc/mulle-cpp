@@ -4,8 +4,11 @@
 
 #include "version.h"
 
-#import <MulleCPreprocessor/MulleCPreprocessor.h>
-#include <mulle-lexer/mulle-lexer.h>
+#import "NSString+OctalEscape.h"
+#import "NSString+PrettyPath.h"
+
+//#import <MulleCPreprocessor/MulleCPreprocessor.h>
+//#include <mulle-lexer/mulle-lexer.h>
 #include <stdarg.h>
 
 
@@ -22,28 +25,28 @@ static void  usage( char *format, ...)
       fputc( '\n', stderr);
    }
 
-   fprintf( stderr, "usage: mulle-cpp [options] <sourcefile> [tokenfile]\n"
+   fprintf( stderr, "Usage: mulle-cpp [options] <sourcefile> [tokenfile]\n"
 "   Tokenizes C source\n"
 "\n"
 "   By default the token stream is consumed silently and nothing visible\n"
 "   happens.\n"
 "\n"
 "Options:\n"
-"--debug-lexer             : print basic tokens during lexing\n"
-"--debug-tokens            : print token file contents\n"
-"--debug-token-stream      : scan <sourcefile> as a --debug-tokens stream\n"
-"--debug-token-file        : print contents of [tokenfile] \n"
-"--dump-titled             : embellish the dump with title strings\n"
-"--dump-definitions        : dump accumulated definitions\n"
-"--dump-builtin-includes   : dump builtin #include paths\n"
-"--dump-quote-includes     : dump #include \"\" paths\n"
-"--dump-system-includes    : dump #include <> paths\n"
-"--dump-includes           : dump all #include paths\n"
-"--dump-system-includes    : dump #include <> paths\n"
-"--dump-sysroot            : dump root used for #include searches\n"
-"--dump-flags              : dump flags\n"
-"--dump-all                : dump everything\n"
-"--write-token-file        : write token stream into [tokenfile]\n"
+"   --debug-lexer             : print basic tokens during lexing\n"
+"   --debug-tokens            : print token file contents\n"
+"   --debug-token-stream      : scan <sourcefile> as a --debug-tokens stream\n"
+"   --debug-token-file        : print contents of [tokenfile] \n"
+"   --dump-titled             : embellish the dump with title strings\n"
+"   --dump-definitions        : dump accumulated definitions\n"
+"   --dump-builtin-includes   : dump builtin #include paths\n"
+"   --dump-quote-includes     : dump #include \"\" paths\n"
+"   --dump-system-includes    : dump #include <> paths\n"
+"   --dump-includes           : dump all #include paths\n"
+"   --dump-system-includes    : dump #include <> paths\n"
+"   --dump-sysroot            : dump root used for #include searches\n"
+"   --dump-flags              : dump flags\n"
+"   --dump-all                : dump everything\n"
+"   --write-token-file        : write token stream into [tokenfile]\n"
 
 "\n");
    exit( 1);
@@ -252,26 +255,182 @@ NSUInteger  parse_dump_options( char *s)
 @end
 
 
+@implementation MulleCpp( Dump)
+
+static void   dump_object( FILE *fp, id obj, char *title)
+{
+   NSArray    *paths;
+
+   if( title)
+      fputs( title, fp);
+   fputs( [[obj description] UTF8String], fp);
+   putc( '\n', fp);
+}
+
+
+static void   dump_bool( FILE *fp, BOOL flag, char *title)
+{
+   NSArray    *paths;
+
+   if( title)
+      fputs( title, fp);
+   fputs( flag ? "YES" : "NO", fp);
+   putc( '\n', fp);
+}
+
+
+static void   dump_patharray( FILE *fp, NSArray *array, char *title)
+{
+   NSArray    *paths;
+
+   paths = [array prettyPathArray];
+   dump_object( fp, paths, title);
+}
+
+
+
+- (void) dumpToFILE:(FILE *) fp
+            options:(NSUInteger) options
+{
+   NSArray    *paths;
+
+   @autoreleasepool
+   {
+      if( options & MulleCppDumpSystemIncludes)
+      {
+         dump_patharray( fp,
+                         [self systemIncludes],
+                         (options & MulleCppDumpTitled)
+                           ? "systemIncludes     : "
+                           : NULL);
+      }
+      if( options & MulleCppDumpIncludes)
+      {
+         dump_patharray( fp,
+                         [self includes],
+                         (options & MulleCppDumpTitled)
+                           ? "includes           : "
+                           : NULL);
+      }
+      if( options & MulleCppDumpQuoteIncludes)
+      {
+         dump_patharray( fp,
+                         [self quoteIncludes],
+                         (options & MulleCppDumpTitled)
+                           ? "quoteIncludes      : "
+                           : NULL);
+      }
+      if( options & MulleCppDumpDefinitions)
+      {
+         dump_object( fp,
+                      _macros,
+                      (options & MulleCppDumpTitled)
+                        ? "definitions        : "
+                        : NULL);
+      }
+      if( options & MulleCppDumpSysroot)
+      {
+         dump_object( fp,
+                      _sysroot,
+                     (options & MulleCppDumpTitled)
+                        ? "sysroot            : "
+                        : NULL);
+      }
+
+      if( options & MulleCppDumpFlags)
+      {
+         dump_bool( fp,
+                    _dumpingHeaderPaths,
+                    (options & MulleCppDumpTitled)
+                        ? "dumpingHeaderPaths : "
+                        : NULL);
+      }
+   }
+}
+
+
+- (void) dump
+{
+   [self dumpToFILE:stderr
+            options:-1];
+}
+
+@end
+
+
+
+@interface CppDelegate : NSObject <MulleCppDelegate>
+
+@property( assign) FILE  *file;
+
+@end
+
+
+@implementation CppDelegate
+
+- (void)     cpp:(MulleCpp *) cpp
+ translationUnit:(MulleCppTranslationUnit *) unit
+ willIncludeFile:(MulleCppFile *) file
+{
+   NSString   *s;
+
+   assert( _file);
+
+   s = [[[file path] prettyPath] octalEscapedString];
+   if( ! s)
+      s = @"???";
+
+   fprintf( _file, "# %lu \"%s\" 1", (unsigned long) [file line],
+                                       [s UTF8String]);
+   if( [file isSystemHeader])
+      fputs( " 3", _file);
+   putc( '\n', _file);
+}
+
+
+- (void)     cpp:(MulleCpp *) cpp
+ translationUnit:(MulleCppTranslationUnit *) unit
+  didIncludeFile:(MulleCppFile *) file
+{
+   NSString   *s;
+
+   s = [[unit filename] octalEscapedString];
+   if( ! s)
+      s = @"???";
+   fprintf( _file, "# %lu \"%s\" 2", (unsigned long) [unit line],
+                                       [s UTF8String]);
+   if( [unit isSystemHeader])
+      fputs( " 3", _file);
+   putc( '\n', _file);
+}
+
+@end
+
+
 int  main( int argc, char *argv[])
 {
+   BOOL                 outputTokenFile;
+   char                 *s;
+   CppDelegate          *delegate;
+   FILE                 *fp;
+   int                  i;
+   int                  rval;
+   lexer_opcode_t       opcode;
+   lexer_opcode_t       prev_opcode;
    MulleCpp             *cpp;
    MulleCppSourceFile   *sourceFile;
    MulleCppToken        *token;
    MulleCppTokenFile    *tokenFile;
    NSData               *data;
-   int                  i;
-   NSUInteger           dumpOptions;
-   NSUInteger           debugOptions;
-   NSUInteger           value;
-   char                 *s;
    NSString             *input;
    NSString             *tokenFilePath;
-   BOOL                 outputTokenFile;
-   int                  rval;
-   lexer_opcode_t       opcode;
-   lexer_opcode_t       prev_opcode;
+   NSUInteger           debugOptions;
+   NSUInteger           dumpOptions;
+   NSUInteger           value;
 
-   cpp             = [[MulleCpp new] autorelease];
+   cpp      = [MulleCpp object];
+   [cpp setTokenizesWhitespaceAndComments:YES];
+
    dumpOptions     = 0;
    debugOptions    = 0;
    i               = 0;
@@ -292,6 +451,19 @@ int  main( int argc, char *argv[])
          case '\0' :
             goto done;
 
+#ifdef MULLE_TEST
+         case '$' :
+            if( ! strcmp( s, "$pretty"))
+            {
+               printf( "%s\n", [[@"/home/foo.h" prettyPath] UTF8String]);
+               return( 0);
+            }
+            if( ! strcmp( s, "$octal"))
+            {
+               printf( "%s\n", [[@"foo\007bar" octalEscapedString] UTF8String]);
+               return( 0);
+            }
+#endif
          case 'd' :
             if( s[ 1] == 'u')
             {
@@ -427,11 +599,18 @@ done:
    if( i != argc)
       usage( "Superflous parameter %s", argv[ i]);
 
+   // delegate must be set before translationUnit:willIncludeFile: hitsq
+   fp       = stdout;
+   delegate = [CppDelegate object];
+   [delegate setFile:fp];
+   [cpp setDelegate:delegate];
+
    if( ! sourceFile)
       sourceFile = [[[MulleCppSourceFile alloc] initWithStandardInput] autorelease];
    [sourceFile setCpp:cpp];
    [sourceFile setDebug:[cpp debugLexer]];
-
+   [cpp translationUnit:nil
+        willIncludeFile:sourceFile];
 
 /*
    if( debugOptions & MulleCppDebugTokenFile)
@@ -456,7 +635,6 @@ done:
             outputTokenFilePath:tokenFilePath];
    }
 */
-   [sourceFile setTokenizesWhitespaceAndComments:YES];
 
 /*
  * https://gcc.gnu.org/onlinedocs/cpp/Preprocessor-Output.html#Preprocessor-Output
@@ -485,6 +663,8 @@ done:
 */
    token = nil;
    opcode = unknown;
+
+
    while( prev_opcode = opcode, token = [sourceFile nextObject])
    {
       opcode = [token opcode];
@@ -499,15 +679,17 @@ done:
 
       case whitespace :
          if( prev_opcode == newline)
-            [token fprintf:stdout];
+            [token fputs:fp];
          else
             putchar( ' ');
          break;
 
       default :
-         [token fprintf:stdout];
+         [token fputs:fp];
       }
    }
+
+   [cpp setDelegate:nil];
 
    return( 0);
 }

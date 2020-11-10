@@ -6,5 +6,7 @@ if( MULLE_TRACE_INCLUDE)
 endif()
 
 set( SOURCES
+src/NSString+OctalEscape.m
+src/NSString+PrettyPath.m
 src/main.m
 )

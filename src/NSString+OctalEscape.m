@@ -42,8 +42,7 @@
 
 @implementation NSString ( OctalEscape)
 
-
-// this will explode up to * 5 length -> \\0277
+// this will explode up to * 4 length -> \\277
 mulle_utf8_t   *MulleUTF8OctalEscape( struct mulle_utf8data src,
                                       mulle_utf8_t *dst)
 {
@@ -52,7 +51,7 @@ mulle_utf8_t   *MulleUTF8OctalEscape( struct mulle_utf8data src,
    mulle_utf8_t   *p_tmp;
    mulle_utf8_t   *sentinel;
    unsigned int   value;
-   mulle_utf8_t   tmp[ 5];
+   mulle_utf8_t   tmp[ 4];
 
    s        = src.characters;
    sentinel = &s[ src.length];
@@ -75,7 +74,7 @@ mulle_utf8_t   *MulleUTF8OctalEscape( struct mulle_utf8data src,
       }
 
       *dst++ = '\\';
-      *dst++ = '0';
+//      *dst++ = '0';  // not true for C string
       while( p_tmp > tmp)
          *dst++ = *--p_tmp;
    }
@@ -98,11 +97,11 @@ mulle_utf8_t   *MulleUTF8OctalEscape( struct mulle_utf8data src,
       return( @"");
 
    allocator = MulleObjCInstanceGetAllocator( self);
-   buf       = (mulle_utf8_t *) mulle_allocator_malloc( allocator, length * 6 + 1);
+   buf       = (mulle_utf8_t *) mulle_allocator_malloc( allocator, length * (4 + 1) + 1);
 
    // place source in the back of our buffer
    // then quote from the start
-   s   = &buf[ length * 5 + 1];
+   s   = &buf[ length * 4 + 1];
    dst = buf;
 
    [self mulleGetUTF8Characters:s
@@ -116,6 +115,5 @@ mulle_utf8_t   *MulleUTF8OctalEscape( struct mulle_utf8data src,
                                                   length:dst_length
                                                allocator:allocator]);
 }
-
 
 @end

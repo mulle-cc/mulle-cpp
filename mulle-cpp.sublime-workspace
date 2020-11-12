@@ -713,6 +713,7 @@
 		"case_sensitive": true,
 		"find_history":
 		[
+			"setTokenizesWhitespaceAndComments",
 			"octal",
 			"pretty",
 			"dump",

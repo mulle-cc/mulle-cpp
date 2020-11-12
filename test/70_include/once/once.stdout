@@ -1,0 +1,5 @@
+# 1 "source.c" 1
+# 1 "a.h" 1
+
+a
+# 2 "source.c" 2

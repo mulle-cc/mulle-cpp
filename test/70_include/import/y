@@ -1,0 +1,34 @@
+mulle_objc_universe 0x7f185b3c7a60 warning: varying types "@"<MulleCppDelegate>"16@0:8" and "@16@0:8" for method "delegate"
+mulle_objc_universe 0x7f185b3c7a60 warning: varying types "v24@0:8@"<MulleCppDelegate>"16" and "v24@0:8@16" for method "setDelegate:"
+mulle_objc_universe 0x7f185b3c7a60 warning: varying types "Q16@0:8" and "q16@0:8" for method "line"
+mulle_objc_universe 0x7f185b3c7a60 warning: varying types "@"MulleCppToken"16@0:8" and "@16@0:8" for method "nextObject"
+mulle_objc_universe 0x7f185b3c7a60 warning: varying types "@"MulleCppToken"16@0:8" and "@16@0:8" for method "nextObject"
+mulle_objc_universe 0x7f185b3c7a60 warning: varying types "@"MulleCppToken"16@0:8" and "@16@0:8" for method "nextObject"
+mulle_objc_universe 0x7f185b3c7a60 warning: varying types "@"MulleCppToken"16@0:8" and "@16@0:8" for method "nextObject"
+mulle_objc_universe 0x7f185b3c7a60 warning: varying types "@"MulleCppToken"16@0:8" and "@16@0:8" for method "nextObject"
+mulle_objc_universe 0x7f185b3c7a60 warning: varying types "@"MulleCppToken"16@0:8" and "@16@0:8" for method "nextObject"
+mulle_objc_universe 0x7f185b3c7a60 warning: varying types "@"MulleCppToken"16@0:8" and "@16@0:8" for method "nextObject"
+MACRO define defined
+MACRO define __TIME__
+MACRO define __DATE__
+MACRO define __LINE__
+MACRO define __FILE__
+MACRO define __STDC__
+MACRO define __STDC_VERSION__
+MACRO define __STDC_HOSTED__
+MACRO define __OBJC__
+SOURCE /usr/include/stdio.h (/usr/include/stdio.h)
+DIRECTIVE ifndef
+MACRO get    _STDIO_H -> nil
+IF 23 STATE MulleCppIfSleeping -> MulleCppIfNoticing
+IF 23 STATE MulleCppIfNoticing PUSH
+WRAPPER 0 -> 1
+DIRECTIVE define
+MACRO get    _STDIO_H -> nil
+MACRO define _STDIO_H
+WRAPPER 1 -> 2
+DIRECTIVE define
+MACRO get    __GLIBC_INTERNAL_STARTING_HEADER_IMPLEMENTATION -> nil
+MACRO define __GLIBC_INTERNAL_STARTING_HEADER_IMPLEMENTATION
+DIRECTIVE include
+mulle-objc-universe 0x7f185b3c7a60: Uncaught exception 0x13bd910 "NSGenericException: bits/libc-header-start.h not found"

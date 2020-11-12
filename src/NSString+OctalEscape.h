@@ -46,6 +46,7 @@
 
 @interface NSString( OctalEscape)
 
+// escape for CStrings e.g. \127 not \0127
 - (NSString *) octalEscapedString;
 
 @end

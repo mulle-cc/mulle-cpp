@@ -407,6 +407,22 @@ static void   dump_patharray( FILE *fp, NSArray *array, char *title)
 @end
 
 
+
+static void   reportException( NSException *exception,
+                               MulleCppSourceFile *sourceFile)
+{
+   NSArray       *infos;
+   NSDictionary  *info;
+
+   fprintf( stderr, "%s\n", [[exception description] UTF8String]);
+
+   infos = [sourceFile stacktraceInfos];
+   for( info in infos)
+      fprintf( stderr, "%s\n", [[info description] UTF8String]);
+}
+
+
+
 int  main( int argc, char *argv[])
 {
    BOOL                 outputTokenFile;
@@ -424,9 +440,11 @@ int  main( int argc, char *argv[])
    NSData               *data;
    NSString             *input;
    NSString             *tokenFilePath;
+   NSString             *name;
    NSUInteger           debugOptions;
    NSUInteger           dumpOptions;
    NSUInteger           value;
+   NSUInteger           errors;
 
    cpp      = [MulleCpp object];
    [cpp setTokenizesWhitespaceAndComments:YES];
@@ -436,6 +454,7 @@ int  main( int argc, char *argv[])
    i               = 0;
    outputTokenFile = NO;
    tokenFilePath   = nil;
+   errors          = 0;
 
    while( ++i < argc)
    {
@@ -661,35 +680,66 @@ done:
 # 1 "/tmp/x.h" 1 3
 # 2 "x.c" 2
 */
-   token = nil;
+   goto start;
+
+recover:
    opcode = unknown;
 
-
-   while( prev_opcode = opcode, token = [sourceFile nextObject])
+   while( token = [sourceFile nextObject])
    {
       opcode = [token opcode];
       switch( opcode)
       {
-      case eol_comment       :
-         continue;
-
-      case multiline_comment :
-         putchar( ' ');
-         continue;
-
-      case whitespace :
-         if( prev_opcode == newline)
-            [token fputs:fp];
-         else
-            putchar( ' ');
-         break;
-
-      default :
-         [token fputs:fp];
+      case newline           :
+         goto start;
       }
    }
 
+start:
+   @try
+   {
+      while( prev_opcode = opcode, token = [sourceFile nextObject])
+      {
+         opcode = [token opcode];
+         switch( opcode)
+         {
+         case eol_comment       :
+            continue;
+
+         case multiline_comment :
+            putchar( ' ');
+            continue;
+
+         case whitespace :
+            if( prev_opcode == newline)
+               [token fputs:fp];
+            else
+               putchar( ' ');
+            break;
+
+         default :
+            [token fputs:fp];
+         }
+      }
+   }
+   @catch( NSException *exception)
+   {
+      reportException( exception, sourceFile);
+      errors++;
+
+      name = [exception name];
+      if( [name isEqualToString:MulleCppSyntaxException] ||
+          [name isEqualToString:MulleCppDivisionByZeroException])
+      {
+         // do some clever stuff
+         goto recover;
+      }
+
+      //  MulleCppErrorDirectiveException is fatal as well
+
+      [exception raise];  // rethrow for now
+   }
    [cpp setDelegate:nil];
 
-   return( 0);
+   return( errors ? 1 : 0);
 }

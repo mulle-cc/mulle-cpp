@@ -8,5 +8,6 @@ endif()
 set( SOURCES
 src/NSString+OctalEscape.m
 src/NSString+PrettyPath.m
+src/Preprocessor.m
 src/main.m
 )

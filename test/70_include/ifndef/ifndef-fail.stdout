@@ -1,8 +1,8 @@
-# 1 "source_b.c" 1
+# 1 "source_b.c"
 # 1 "b.h" 1
 a
-b  
+b 
 # 2 "source_b.c" 2
 # 1 "b.h" 1
-b  
+b 
 # 3 "source_b.c" 2

@@ -4,8 +4,9 @@
 
 #include "version.h"
 
-#import "NSString+OctalEscape.h"
+#import "Preprocessor.h"
 #import "NSString+PrettyPath.h"
+#import "NSString+OctalEscape.h"
 
 //#import <MulleCPreprocessor/MulleCPreprocessor.h>
 //#include <mulle-lexer/mulle-lexer.h>
@@ -33,9 +34,7 @@ static void  usage( char *format, ...)
 "\n"
 "Options:\n"
 "   --debug-lexer             : print basic tokens during lexing\n"
-"   --debug-tokens            : print token file contents\n"
 "   --debug-token-stream      : scan <sourcefile> as a --debug-tokens stream\n"
-"   --debug-token-file        : print contents of [tokenfile] \n"
 "   --dump-titled             : embellish the dump with title strings\n"
 "   --dump-definitions        : dump accumulated definitions\n"
 "   --dump-builtin-includes   : dump builtin #include paths\n"
@@ -46,6 +45,11 @@ static void  usage( char *format, ...)
 "   --dump-sysroot            : dump root used for #include searches\n"
 "   --dump-flags              : dump flags\n"
 "   --dump-all                : dump everything\n"
+"   --flatten                 : only include and import, don't preprocess\n"
+"   --flatten-continuations   : remove \\\n from flattened output\n"
+"   --trace-include           : trace includes as they happen\n"
+"   --trace-deduplication     : trace skipped includes (e.g. #import)\n"
+"   --trace-search            : trace search of headers\n"
 "   --write-token-file        : write token stream into [tokenfile]\n"
 
 "\n");
@@ -149,16 +153,24 @@ static NSString  *
 }
 
 
+NSUInteger  parse_trace_options( char *s)
+{
+   if( ! strcmp( s, "trace-deduplication"))
+      return( MulleCppTraceDeduplication);
+   if( ! strcmp( s, "trace-include"))
+      return( MulleCppTraceInclude);
+   if( ! strcmp( s, "trace-search"))
+      return( MulleCppTraceSearch);
+   return( 0);
+}
+
+
 NSUInteger  parse_debug_options( char *s)
 {
    if( ! strcmp( s, "debug-lexer"))
       return( MulleCppDebugLexer);
-   if( ! strcmp( s, "debug-tokens"))
-      return( MulleCppDebugTokens);
    if( ! strcmp( s, "debug-token-stream"))
       return( MulleCppDebugTokenStream);
-   if( ! strcmp( s, "debug-token-file"))
-      return( MulleCppDebugTokenFile);
    return( 0);
 }
 
@@ -359,399 +371,12 @@ static void   dump_patharray( FILE *fp, NSArray *array, char *title)
 
 
 
-@interface CppDelegate : NSObject <MulleCppDelegate>
-
-@property( assign) FILE  *file;
-
-@end
-
-
-
-@implementation CppDelegate
-
-- (void)     cpp:(MulleCpp *) cpp
- translationUnit:(MulleCppTranslationUnit *) unit
- willIncludeFile:(MulleCppFile *) file
-{
-   NSString   *s;
-
-   assert( _file);
-
-   s = [[[file path] prettyPath] octalEscapedString];
-   if( ! s)
-      s = @"???";
-
-   fprintf( _file, "# %lu \"%s\" 1", (unsigned long) [file line],
-                                       [s UTF8String]);
-   if( [file isSystemHeader])
-      fputs( " 3", _file);
-   putc( '\n', _file);
-}
-
-
-- (void)     cpp:(MulleCpp *) cpp
- translationUnit:(MulleCppTranslationUnit *) unit
-  didIncludeFile:(MulleCppFile *) file
-{
-   NSString   *s;
-
-   s = [[unit filename] octalEscapedString];
-   if( ! s)
-      s = @"???";
-   fprintf( _file, "# %lu \"%s\" 2", (unsigned long) [unit line],
-                                       [s UTF8String]);
-   if( [unit isSystemHeader])
-      fputs( " 3", _file);
-   putc( '\n', _file);
-}
-
-@end
-
-
-
-static void   reportException( NSException *exception,
-                               MulleCppSourceFile *sourceFile)
-{
-   NSArray       *infos;
-   NSDictionary  *info;
-
-   fprintf( stderr, "%s\n", [[exception description] UTF8String]);
-
-   infos = [sourceFile stacktraceInfos];
-   for( info in infos)
-      fprintf( stderr, "%s\n", [[info description] UTF8String]);
-}
-
-
-@implementation MulleCppTranslationUnit( RoverHack)
-
-- (void) setTokenRover:(NSEnumerator *) rover
-{
-   assert( ! rover || ! _tokenRover);
-   _tokenRover = [rover retain];
-}
-
-@end
-
-
-static void   flatten_include_import( MulleCpp *cpp,
-                                      MulleCppSourceFile *sourceFile,
-                                      NSEnumerator *rover,
-                                      int is_import)
-{
-   MulleCppToken             *t;
-   BOOL                      isLozenge;
-   MulleCppHeaderFile        *file;
-   id                        filename;
-   lexer_opcode_t            opcode;
-   MulleCppTranslationUnit   *tu;
-
-   // parse isLozengege string manually...
-   while( t = [rover nextObject])
-      if( ! [t isSpace])
-         break;
-
-   isLozenge = NO;
-   opcode    =  [t opcode];
-   filename  = nil;
-
-   switch( opcode)
-   {
-   case lexer_string :
-      filename  = [t object];
-      break;
-
-   case lexer_lt :
-      isLozenge = YES;
-      filename  = [NSMutableString string];
-
-      while( t = [rover nextObject])
-      {
-         if( [t opcode] == lexer_gt)
-            break;
-         [filename appendString:[t description]];
-      }
-
-      if( ! t)
-         [NSException raise:MulleCppSyntaxException
-                     format:@"closing '>' expected"];
-      break;
-   }
-
-   if( ! [filename length])
-      [NSException raise:MulleCppSyntaxException
-         format:@"filename expected after #%s",
-               is_import ? "import" : "include"];
-
-   while( t = [rover nextObject])
-      if( ! [t isSpace])
-         [NSException raise:MulleCppSyntaxException
-                     format:@"unexpected input after filename of #%s",
-                                 is_import ? "import" : "include"];
-
-   if( isLozenge)
-   {
-      if( is_import)
-         file = [cpp importLozengeFileNamed:filename];
-      else
-         file = [cpp includeLozengeFileNamed:filename];
-   }
-   else
-   {
-      if( is_import)
-         file = [cpp importQuoteFileNamed:filename];
-      else
-         file = [cpp includeQuoteFileNamed:filename];
-   }
-
-
-   if( file)
-   {
-      // push new translation unit!!
-      // when the _tokenRover is popped will send didIncludeFile
-      tu = [cpp currentTranslationUnit];
-      [cpp translationUnit:tu
-           willIncludeFile:file];
-
-      [tu setTokenRover:file];
-   }
-}
-
-
-//
-// Flattening means that all include and imports are resolved but no
-// other preprocessing is done.
-//
-static int  flatten( MulleCpp *cpp,
-                     MulleCppSourceFile *sourceFile,
-                     FILE *fp)
-{
-   BOOL             handled;
-   BOOL             outputTokenFile;
-   CppDelegate      *delegate;
-   int              i;
-   int              rval;
-   int              state;
-   lexer_opcode_t   opcode;
-   lexer_opcode_t   prev_opcode;
-   MulleCppToken    *t;
-   MulleCppToken    *token;
-   NSEnumerator     *rover;
-   NSMutableArray   *lineTokens;
-   NSString         *name;
-
-   [cpp setTokenizesWhitespaceAndComments:YES];
-
-   // delegate must be set before translationUnit:willIncludeFile: hitsq
-   delegate = [CppDelegate object];
-   [delegate setFile:fp];
-   [cpp setDelegate:delegate];
-
-   [sourceFile setCpp:cpp];
-   [sourceFile setDebugLexer:[cpp debugLexer]];
-
-   // key difference!
-   [sourceFile setPassesDirectives:YES];
-   [cpp translationUnit:nil
-        willIncludeFile:sourceFile];
-
-
-   lineTokens = [NSMutableArray array];
-   state = 0;
-   @try
-   {
-      while( token = [sourceFile nextObject])
-      {
-         opcode = [token opcode];
-         if( opcode == lexer_cpp)
-         {
-            // if the directive is an #include or an #import do it
-            @autoreleasepool
-            {
-               do
-               {
-                  [lineTokens mulleAddRetainedObject:[token copy]];
-                  token = [sourceFile nextObject];
-               }
-               while( token && ! [token isNewline]);
-
-               // parse # [space]* <directive>
-               rover = [lineTokens objectEnumerator];
-               [rover nextObject]; // '#'
-               while( t = [rover nextObject])
-                  if( ! [t isSpace])
-                     break;
-
-               // switch on <directive>
-               handled = NO;
-               if( [t isIdentifier])
-               {
-                  name = [t object];
-                  if( [name isEqualToString:@"include"])
-                  {
-                     handled = YES;
-                     flatten_include_import( cpp, sourceFile, rover, NO);
-                  }
-                  if( [name isEqualToString:@"import"])
-                  {
-                     handled = YES;
-                     flatten_include_import( cpp, sourceFile, rover, YES);
-                  }
-               }
-
-               // unhandled directive, just print the whole line
-               if( ! handled)
-                  for( t in lineTokens)
-                     [t fputsRaw:fp];
-
-               [lineTokens removeAllObjects];
-            }
-         }
-         //fprintf( stderr, "***%s***\n", [[token debugDescription] UTF8String]);
-         [token fputsRaw:fp];
-      }
-   }
-   @catch( NSException *exception)
-   {
-      reportException( exception, sourceFile);
-      [exception raise];
-   }
-   [cpp setDelegate:nil];
-
-   return( 0);
-}
-
-
-// the ususal cc -E preprocessing step. Because there are no
-// builtin definitions, the result is not the same as what the
-// system compiler produces. It should be the same semantically
-// though not 100% identical due to spacing differences, if you
-// feed it the values from cc -E -dM < -
-//
-static int   preprocess( MulleCpp *cpp,
-                         MulleCppSourceFile *sourceFile,
-                         FILE *fp)
-{
-   BOOL             outputTokenFile;
-   CppDelegate      *delegate;
-   int              i;
-   int              rval;
-   lexer_opcode_t   opcode;
-   lexer_opcode_t   prev_opcode;
-   MulleCppToken    *token;
-   NSString         *name;
-   NSUInteger       errors;
-
-   errors = 0;
-
-   [cpp setTokenizesWhitespaceAndComments:YES];
-
-   // delegate must be set before translationUnit:willIncludeFile: hitsq
-   delegate = [CppDelegate object];
-   [delegate setFile:fp];
-   [cpp setDelegate:delegate];
-
-   [sourceFile setCpp:cpp];
-   [sourceFile setDebugLexer:[cpp debugLexer]];
-   [cpp translationUnit:nil
-        willIncludeFile:sourceFile];
-
-
-/*
- * https://gcc.gnu.org/onlinedocs/cpp/Preprocessor-Output.html#Preprocessor-Output
- * This is was is printed when you cc -E a x.c file containing #include "x.h"
- * Notice, that the included file is only shown being opened not
- * being closed. The file that one returns to is being shown
- * though.
- * MEMO: We don't have to support flag '4'
- *       I don't think we need built-in and command-line.
-# 1 "x.c"
-# 1 "<built-in>" 1
-# 1 "<built-in>" 3
-# 362 "<built-in>" 3
-# 1 "<command line>" 1
-# 1 "<built-in>" 2
-# 1 "x.c" 2
-# 1 "./x.h" 1
-# 2 "x.c" 2
-
- * When we use a system include cc -E -isystem /tmp x.c containing #include <x.h>
-
-# 1 "x.c"
-# 1 "x.c" 2
-# 1 "/tmp/x.h" 1 3
-# 2 "x.c" 2
-*/
-   goto start;
-
-recover:
-   opcode = lexer_unknown;
-
-   while( token = [sourceFile nextObject])
-   {
-      opcode = [token opcode];
-      switch( opcode)
-      {
-      case lexer_newline           :
-         goto start;
-      }
-   }
-
-start:
-   @try
-   {
-      while( prev_opcode = opcode, token = [sourceFile nextObject])
-      {
-         opcode = [token opcode];
-         switch( opcode)
-         {
-         case lexer_eol_comment       :
-            continue;
-
-         case lexer_multiline_comment :
-            putchar( ' ');
-            continue;
-
-         case lexer_whitespace :
-            if( prev_opcode == lexer_newline)
-               [token fputs:fp];
-            else
-               putchar( ' ');
-            break;
-
-         default :
-            [token fputs:fp];
-         }
-      }
-   }
-   @catch( NSException *exception)
-   {
-      reportException( exception, sourceFile);
-      errors++;
-
-      name = [exception name];
-      if( [name isEqualToString:MulleCppSyntaxException] ||
-          [name isEqualToString:MulleCppDivisionByZeroException])
-      {
-         // do some clever stuff
-         goto recover;
-      }
-
-      //  MulleCppErrorDirectiveException is fatal as well
-
-      [exception raise];  // rethrow for now
-   }
-   [cpp setDelegate:nil];
-
-   return( errors ? 1 : 0);
-}
-
-
-
 int  main( int argc, char *argv[])
 {
    BOOL                 outputTokenFile;
    BOOL                 flattenFiles;
+   BOOL                 flattenContinuations;
+   BOOL                 countIdentifiers;
    char                 *s;
    int                  i;
    int                  rval;
@@ -764,16 +389,20 @@ int  main( int argc, char *argv[])
    NSString             *name;
    NSUInteger           debugOptions;
    NSUInteger           dumpOptions;
+   NSUInteger           traceOptions;
    NSUInteger           value;
 
-   cpp             = [MulleCpp object];
+   cpp = [MulleCpp object];
 
-   dumpOptions     = 0;
-   debugOptions    = 0;
-   i               = 0;
-   outputTokenFile = NO;
-   flattenFiles    = NO;
-   tokenFilePath   = nil;
+   dumpOptions          = 0;
+   debugOptions         = 0;
+   traceOptions         = 0;
+   i                    = 0;
+   outputTokenFile      = NO;
+   flattenFiles         = NO;
+   flattenContinuations = NO;
+   countIdentifiers     = NO;
+   tokenFilePath        = nil;
 
    while( ++i < argc)
    {
@@ -802,6 +431,14 @@ int  main( int argc, char *argv[])
                return( 0);
             }
 #endif
+         case 'c' :
+            if( ! strcmp( argv[ i], "--count-identifiers"))
+            {
+               countIdentifiers = YES;
+               continue;
+            }
+            break;
+
          case 'd' :
             if( s[ 1] == 'u')
             {
@@ -828,6 +465,22 @@ int  main( int argc, char *argv[])
             if( ! strcmp( argv[ i], "--flatten"))
             {
                flattenFiles = YES;
+               continue;
+            }
+
+            if( ! strcmp( argv[ i], "--flatten-continuations"))
+            {
+               flattenFiles         = YES;
+               flattenContinuations = YES;
+               continue;
+            }
+            break;
+
+         case 't' :
+            value = parse_trace_options( s);
+            if( value)
+            {
+               traceOptions |= value;
                continue;
             }
             break;
@@ -896,6 +549,15 @@ done:
          return( 0);
    }
 
+
+   // must be set now, otherwise its too late , when sourceFileNamed:
+   // executes and copies the flag
+
+   if( debugOptions & MulleCppDebugLexer)
+      [cpp setDebugLexer:YES];
+
+   [cpp setTraceFlags:traceOptions];
+
    //
    // We are not parsing stdin, since it can't be memory mapped.
    // Supporting stdin will also lead to the desire of wanting pipe behaviour.
@@ -939,19 +601,25 @@ done:
       ++i;
    }
 
-   if( debugOptions & MulleCppDebugLexer)
-      [cpp setDebugLexer:YES];
-
    if( i != argc)
       usage( "Superflous parameter %s", argv[ i]);
 
    if( ! sourceFile)
+   {
       sourceFile = [[[MulleCppSourceFile alloc] initWithStandardInput] autorelease];
+      [sourceFile setCpp:cpp];
+   }
 
    if( debugOptions & MulleCppDebugTokenStream)
       return( [MulleCppTokenScanner scanTokenStream:[sourceFile data]]);
 
+   if( countIdentifiers)
+      return( [Preprocessor collectIdentifiers:sourceFile
+                                  outputToFILE:stdout]);
    if( flattenFiles)
-      return( flatten( cpp, sourceFile, stdout));
-   return( preprocess( cpp, sourceFile, stdout));
+      return( [Preprocessor flattenSourceFile:sourceFile
+                         flattenContinuations:flattenContinuations
+                                 outputToFILE:stdout]);
+   return( [Preprocessor preprocessSourceFile:sourceFile
+                                 outputToFILE:stdout]);
 }

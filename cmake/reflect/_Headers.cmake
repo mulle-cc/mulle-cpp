@@ -28,6 +28,7 @@ src/reflect/_mulle-cpp-include.h
 set( PUBLIC_HEADERS
 src/NSString+OctalEscape.h
 src/NSString+PrettyPath.h
+src/Preprocessor.h
 src/import.h
 src/include.h
 src/version.h

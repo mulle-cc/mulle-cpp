@@ -1,2 +1,2 @@
-# 1 "justtext.h" 1
+# 1 "justtext.h"
 typedef char *foo;

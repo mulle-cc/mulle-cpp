@@ -1,4 +1,4 @@
-# 1 "source.c" 1
+# 1 "source.c"
 source
 pre_a
 # 1 "system/a.h" 1 3
@@ -10,24 +10,26 @@ pre_c
 # 1 "system/sys/c.h" 1 3
 c
 pre_d
-# 1 "system/sys/d.h" 1
+# 1 "system/sys/d.h" 1 3
 d
-# 4 "sys/c.h" 2 3
+# 4 "system/sys/c.h" 2 3
 post_d
-# 4 "b.h" 2 3
+# 4 "system/b.h" 2 3
 post_c
 pre_c
 post_c
 
-# 4 "a.h" 2 3
+# 4 "system/a.h" 2 3
 post_b
 # 4 "source.c" 2
 post_a
 
 an #ifndef coming up
+
  
- 
- z = 'ABCD' * 1L + 0.3 || c;  
+
+ z = 'ABCD' * 1L + 0.3 || c; 
+
 
 a line with a continuation >><< right there
 

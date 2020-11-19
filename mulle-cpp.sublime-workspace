@@ -4,6 +4,30 @@
 		"selected_items":
 		[
 			[
+				"source",
+				"sourceFile\tabc"
+			],
+			[
+				"supp",
+				"suppressedNewlinesByDirectives\tabc"
+			],
+			[
+				"newline",
+				"suppressedNewlines"
+			],
+			[
+				"MulleCp",
+				"MulleCppToken\tabc"
+			],
+			[
+				"flatten",
+				"flattenContinuations\tabc"
+			],
+			[
+				"prep",
+				"preprocess\tabc"
+			],
+			[
 				"octal",
 				"octalEscapedString\tabc"
 			],
@@ -490,33 +514,81 @@
 			[
 				"SOU",
 				"SOURCETREE_FIX_FILE"
-			],
-			[
-				"MULLE_SD",
-				"MULLE_SDE_INSTALLED_EXTENSIONS"
-			],
-			[
-				"OPTION",
-				"OPTION_RECURSE"
-			],
-			[
-				"mulle-env",
-				"mulle-env-bash-completion"
-			],
-			[
-				"MULLE_V",
-				"MULLE_VIRTUAL_ROOT\t(mulle-env)"
-			],
-			[
-				"DEF",
-				"DEFAULT_IFS\t(mulle-env)"
-			],
-			[
-				"OPT",
-				"OPTION_TYPE"
 			]
 		]
 	},
+	"buffers":
+	[
+		{
+			"settings":
+			{
+				"buffer_size": 0,
+				"line_ending": "Unix"
+			}
+		},
+		{
+			"file": "src/Preprocessor.m",
+			"settings":
+			{
+				"buffer_size": 19837,
+				"encoding": "UTF-8",
+				"line_ending": "Unix"
+			}
+		},
+		{
+			"file": "test/log",
+			"settings":
+			{
+				"buffer_size": 169936,
+				"line_ending": "Unix"
+			}
+		},
+		{
+			"file": "src/main.m",
+			"settings":
+			{
+				"buffer_size": 16315,
+				"encoding": "UTF-8",
+				"line_ending": "Unix"
+			}
+		},
+		{
+			"file": "test/90_flatten/preprocess.stdout",
+			"settings":
+			{
+				"buffer_size": 375,
+				"encoding": "UTF-8",
+				"line_ending": "Unix"
+			}
+		},
+		{
+			"file": "test/90_flatten/flatten.stdout",
+			"settings":
+			{
+				"buffer_size": 487,
+				"encoding": "UTF-8",
+				"line_ending": "Unix"
+			}
+		},
+		{
+			"file": "test/60_lineinfo/flatten/flatten.stdout",
+			"settings":
+			{
+				"buffer_size": 176,
+				"line_ending": "Unix"
+			}
+		},
+		{
+			"contents": "Searching 932 files for \"if( [token isNewline] && delegate->_suppressedNewlines)\" (case sensitive, whole word)\n\n0 matches\n\nSearching 934 files for \"fputs( \" 1\", fp);\" (case sensitive, whole word)\n\n0 matches\n\nSearching 935 files for \"cpp import\" (case sensitive, whole word)\n\n0 matches\n\nSearching 935 files for \"cpp import\" (case sensitive)\n\n/home/src/srcM/mulle-cc/mulle-cpp/src/Preprocessor.m:\n  131     {\n  132        if( is_import)\n  133:          file = [cpp importLozengeFileNamed:filename];\n  134        else\n  135           file = [cpp includeLozengeFileNamed:filename];\n  ...\n  138     {\n  139        if( is_import)\n  140:          file = [cpp importQuoteFileNamed:filename];\n  141        else\n  142           file = [cpp includeQuoteFileNamed:filename];\n\n2 matches in 1 file\n\n\nSearching 935 files for \"flatten_include_import\" (case sensitive)\n\n/home/src/srcM/mulle-cc/mulle-cpp/src/Preprocessor.m:\n   73  \n   74  \n   75: static void   flatten_include_import( MulleCpp *cpp,\n   76                                        MulleCppSourceFile *sourceFile,\n   77                                        NSEnumerator *rover,\n   ..\n  381                    {\n  382                       handled = YES;\n  383:                      flatten_include_import( cpp, sourceFile, rover, NO);\n  384                    }\n  385                    else\n  ...\n  387                       {\n  388                          handled = YES;\n  389:                         flatten_include_import( cpp, sourceFile, rover, YES);\n  390                       }\n  391                 }\n\n/home/src/srcM/mulle-cc/mulle-cpp/test/60_lineinfo/flatten/.gdb_history:\n   37  list\n   38  up\n   39: b flatten_include_import\n   40  run\n   41  n\n\n4 matches across 2 files\n\n\nSearching 936 files for \"too many arguments\" (case sensitive)\n\n0 matches",
+			"settings":
+			{
+				"buffer_size": 1809,
+				"line_ending": "Unix",
+				"name": "Find Results",
+				"scratch": true
+			}
+		}
+	],
 	"build_system": "",
 	"build_system_choices":
 	[
@@ -565,8 +637,17 @@
 		"side_bar_visible": false,
 		"status_bar_visible": false
 	},
+	"expanded_folders":
+	[
+		"/home/src/srcM/mulle-cc/mulle-cpp"
+	],
 	"file_history":
 	[
+		"/home/src/srcM/mulle-cc/mulle-cpp/src/Preprocessor.m",
+		"/home/src/srcM/mulle-cc/mulle-cpp/src/main.m",
+		"/home/src/srcM/mulle-cc/mulle-cpp/test/90_flatten/flatten.stdout",
+		"/home/src/srcM/mulle-cc/mulle-cpp/test/90_flatten/source.c",
+		"/home/src/srcM/mulle-cc/mulle-cpp/src/Preprocessor.h",
 		"/home/src/srcM/mulle-cc/mulle-cpp/README.md",
 		"/home/src/srcM/mulle-cc/MulleCPreprocessor/test/90_fprintf/fprintf.m",
 		"/Volumes/Source/srcM/mulle-spellcorrect/src/main.m",
@@ -689,12 +770,7 @@
 		"/Volumes/Source/srcO/mulle-objc/mulle-objc-startup/README.md",
 		"/Volumes/Source/srcO/mulle-objc/mulle-objc-compat/src/runtime.h",
 		"/Volumes/Source/srcO/mulle-objc/mulle-objc-runtime/src/mulle-objc-runtime-startup.c",
-		"/home/src/srcO/mulle-objc/mulle-objc-runtime/test/demo/demo1.c",
-		"/home/src/srcO/mulle-objc/mulle-objc-runtime/test/demo/demo2.c",
-		"/home/src/srcO/mulle-objc/mulle-objc-runtime/test/c/functionpointer/print.c",
-		"/home/src/srcO/mulle-objc/MulleObjC/src/mulle-objc-startup-private.inc",
-		"/home/src/srcO/mulle-objc/mulle-objc-runtime/src/mulle-objc-runtime-startup.c",
-		"/home/src/srcO/mulle-objc/mulle-objc-runtime/test/c/struct/call.c"
+		"/home/src/srcO/mulle-objc/mulle-objc-runtime/test/demo/demo1.c"
 	],
 	"find":
 	{
@@ -713,6 +789,32 @@
 		"case_sensitive": true,
 		"find_history":
 		[
+			"search",
+			"too many arguments",
+			"Miss",
+			"trace-search",
+			"--trace-search",
+			"parse_debug_options",
+			"flatten_include_import",
+			"cpp import",
+			"fputs( \" 1\", fp);",
+			"if( [token isNewline] && delegate->_suppressedNewlines)",
+			"setPassesDirectives",
+			"prev_opcode",
+			"setSuppressedNewlinesByDirectives",
+			"-setSuppressedNewlinesByDirectives",
+			"_suppressedNewlines",
+			"suppressedNewlines",
+			"PrettyPath",
+			"reportException",
+			"CppDelegate",
+			"preprocess",
+			"sync_new",
+			"MACRO get",
+			"flattenContinuations",
+			"flatteb",
+			"flatten",
+			"--flatten",
 			"setTokenizesWhitespaceAndComments",
 			"octal",
 			"pretty",
@@ -806,6 +908,8 @@
 		"regex": false,
 		"replace_history":
 		[
+			"_suppressedNewlines",
+			"Preprocessor",
 			"_lexer_token_",
 			"array->_array",
 			"file_end",
@@ -844,9 +948,306 @@
 		"whole_word": false,
 		"wrap": true
 	},
+	"groups":
+	[
+		{
+			"selected": 1,
+			"sheets":
+			[
+				{
+					"buffer": 0,
+					"semi_transient": false,
+					"settings":
+					{
+						"buffer_size": 0,
+						"regions":
+						{
+						},
+						"selection":
+						[
+							[
+								0,
+								0
+							]
+						],
+						"settings":
+						{
+							"default_dir": "/home/src/srcM/mulle-cc/mulle-cpp",
+							"git_gutter_is_enabled": false,
+							"syntax": "Packages/Text/Plain text.tmLanguage",
+							"tabs_extra_last_activated": 1605782109.6,
+							"tabs_extra_last_activated_sheet_index": 0
+						},
+						"translation.x": 0.0,
+						"translation.y": 0.0,
+						"zoom_level": 1.0
+					},
+					"stack_index": 7,
+					"type": "text"
+				},
+				{
+					"buffer": 1,
+					"file": "src/Preprocessor.m",
+					"semi_transient": false,
+					"settings":
+					{
+						"buffer_size": 19837,
+						"regions":
+						{
+						},
+						"selection":
+						[
+							[
+								8326,
+								8326
+							]
+						],
+						"settings":
+						{
+							"git_gutter_is_enabled": true,
+							"syntax": "Packages/Objective-C/Objective-C.sublime-syntax",
+							"tabs_extra_last_activated": 1605889930.98,
+							"tabs_extra_last_activated_sheet_index": 1
+						},
+						"translation.x": 0.0,
+						"translation.y": 7856.0,
+						"zoom_level": 1.0
+					},
+					"stack_index": 0,
+					"type": "text"
+				},
+				{
+					"buffer": 2,
+					"file": "test/log",
+					"semi_transient": false,
+					"settings":
+					{
+						"buffer_size": 169936,
+						"regions":
+						{
+						},
+						"selection":
+						[
+							[
+								0,
+								0
+							]
+						],
+						"settings":
+						{
+							"git_gutter_is_enabled": true,
+							"syntax": "Packages/Text/Plain text.tmLanguage",
+							"tabs_extra_last_activated": 1605876639.93,
+							"tabs_extra_last_activated_sheet_index": 2
+						},
+						"translation.x": 0.0,
+						"translation.y": 0.0,
+						"zoom_level": 1.0
+					},
+					"stack_index": 3,
+					"type": "text"
+				},
+				{
+					"buffer": 3,
+					"file": "src/main.m",
+					"semi_transient": false,
+					"settings":
+					{
+						"buffer_size": 16315,
+						"regions":
+						{
+						},
+						"selection":
+						[
+							[
+								4151,
+								4151
+							]
+						],
+						"settings":
+						{
+							"git_gutter_is_enabled": true,
+							"syntax": "Packages/Objective-C/Objective-C.sublime-syntax",
+							"tabs_extra_last_activated": 1605886110.16,
+							"tabs_extra_last_activated_sheet_index": 3
+						},
+						"translation.x": 0.0,
+						"translation.y": 3603.0,
+						"zoom_level": 1.0
+					},
+					"stack_index": 1,
+					"type": "text"
+				},
+				{
+					"buffer": 4,
+					"file": "test/90_flatten/preprocess.stdout",
+					"semi_transient": false,
+					"settings":
+					{
+						"buffer_size": 375,
+						"regions":
+						{
+						},
+						"selection":
+						[
+							[
+								0,
+								0
+							]
+						],
+						"settings":
+						{
+							"git_gutter_is_enabled": true,
+							"syntax": "Packages/Text/Plain text.tmLanguage",
+							"tabs_extra_last_activated": 1605791174.34,
+							"tabs_extra_last_activated_sheet_index": 2
+						},
+						"translation.x": 0.0,
+						"translation.y": 0.0,
+						"zoom_level": 1.0
+					},
+					"stack_index": 4,
+					"type": "text"
+				},
+				{
+					"buffer": 5,
+					"file": "test/90_flatten/flatten.stdout",
+					"semi_transient": false,
+					"settings":
+					{
+						"buffer_size": 487,
+						"regions":
+						{
+						},
+						"selection":
+						[
+							[
+								0,
+								0
+							]
+						],
+						"settings":
+						{
+							"git_gutter_is_enabled": true,
+							"syntax": "Packages/Text/Plain text.tmLanguage",
+							"tabs_extra_last_activated": 1605787404.83,
+							"tabs_extra_last_activated_sheet_index": 2
+						},
+						"translation.x": 0.0,
+						"translation.y": 0.0,
+						"zoom_level": 1.0
+					},
+					"stack_index": 5,
+					"type": "text"
+				},
+				{
+					"buffer": 6,
+					"file": "test/60_lineinfo/flatten/flatten.stdout",
+					"semi_transient": false,
+					"settings":
+					{
+						"buffer_size": 176,
+						"regions":
+						{
+						},
+						"selection":
+						[
+							[
+								0,
+								0
+							]
+						],
+						"settings":
+						{
+							"git_gutter_is_enabled": true,
+							"syntax": "Packages/Text/Plain text.tmLanguage",
+							"tabs_extra_last_activated": 1605784122.36,
+							"tabs_extra_last_activated_sheet_index": 2
+						},
+						"translation.x": 0.0,
+						"translation.y": 0.0,
+						"zoom_level": 1.0
+					},
+					"stack_index": 6,
+					"type": "text"
+				},
+				{
+					"buffer": 7,
+					"semi_transient": false,
+					"settings":
+					{
+						"buffer_size": 1809,
+						"regions":
+						{
+							"match":
+							{
+								"flags": 112,
+								"regions":
+								[
+									[
+										459,
+										469
+									],
+									[
+										648,
+										658
+									],
+									[
+										944,
+										966
+									],
+									[
+										1230,
+										1252
+									],
+									[
+										1453,
+										1475
+									],
+									[
+										1666,
+										1688
+									]
+								],
+								"scope": ""
+							}
+						},
+						"selection":
+						[
+							[
+								1737,
+								1737
+							]
+						],
+						"settings":
+						{
+							"default_dir": "/home/src/srcM/mulle-cc/mulle-cpp/src",
+							"detect_indentation": false,
+							"git_gutter_is_enabled": false,
+							"line_numbers": false,
+							"output_tag": 6,
+							"result_base_dir": "",
+							"result_file_regex": "^([^ \t].*):$",
+							"result_line_regex": "^ +([0-9]+):",
+							"scroll_past_end": true,
+							"syntax": "Packages/Default/Find Results.hidden-tmLanguage",
+							"tabs_extra_last_activated": 1605880082.01,
+							"tabs_extra_last_activated_sheet_index": 7,
+							"translate_tabs_to_spaces": false
+						},
+						"translation.x": 0.0,
+						"translation.y": 1586.0,
+						"zoom_level": 1.0
+					},
+					"stack_index": 2,
+					"type": "text"
+				}
+			]
+		}
+	],
 	"incremental_find":
 	{
-		"height": 38.0
+		"height": 35.0
 	},
 	"input":
 	{
@@ -896,9 +1297,10 @@
 		"height": 0.0
 	},
 	"pinned_build_system": "Packages/User/mulle-sde.sublime-build",
+	"project": "mulle-cpp.sublime-project",
 	"replace":
 	{
-		"height": 70.0
+		"height": 66.0
 	},
 	"save_all_on_build": true,
 	"select_file":
@@ -1020,6 +1422,7 @@
 		],
 		"width": 751.0
 	},
+	"selected_group": 0,
 	"settings":
 	{
 	},
@@ -1027,7 +1430,7 @@
 	"show_open_files": true,
 	"show_tabs": true,
 	"side_bar_visible": true,
-	"side_bar_width": 380.0,
+	"side_bar_width": 352.0,
 	"status_bar_visible": true,
 	"template_settings":
 	{

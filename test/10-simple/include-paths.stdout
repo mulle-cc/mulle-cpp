@@ -1,0 +1,9 @@
+# 1 "include-paths.h"
+# 1 "q.h"
+typedef int quote_t;
+# 1 "s.h"
+typedef int system_t;
+# 1 "root.h"
+typedef int root_t;
+# 4 "include-paths.h"
+int main;

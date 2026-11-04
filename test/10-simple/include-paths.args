@@ -1,0 +1,4 @@
+-iquote inc-quote
+-isystem inc-system
+-isysroot inc-sysroot
+include-paths.h

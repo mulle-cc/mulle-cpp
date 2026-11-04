@@ -33,6 +33,7 @@
 //  POSSIBILITY OF SUCH DAMAGE.
 //
 #include <mulle-cpp-engine/mulle-cpp-engine.h>
+#include <mulle-core/mulle-core.h>
 
 #include <stdio.h>
 #include <stdlib.h>
@@ -53,7 +54,7 @@ static struct include_cache_entry   *include_cache;
 
 static void   usage( void)
 {
-   fprintf( stderr,
+   mulle_fprintf( stderr,
             "Usage: mulle-cpp [options] [<sourcefile>]\n"
             "\n"
             "   Preprocess C source and write the result to stdout.\n"
@@ -88,14 +89,12 @@ static char   *read_file( const char *path, size_t *length)
    if( fseek( fp, 0, SEEK_SET))
       goto fail;
 
-   buf = malloc( (size_t) size + 1);
-   if( ! buf)
-      goto fail;
+   buf = mulle_malloc( (size_t) size + 1);
 
    n = fread( buf, 1, (size_t) size, fp);
    if( n != (size_t) size)
    {
-      free( buf);
+      mulle_free( buf);
       goto fail;
    }
    buf[ n] = 0;
@@ -118,24 +117,14 @@ static char   *read_stdin( size_t *length)
 
    capacity = 4096;
    n        = 0;
-   buf      = malloc( capacity);
-   if( ! buf)
-      return( NULL);
+   buf      = mulle_malloc( capacity);
 
    for( ;;)
    {
       if( n == capacity)
       {
-         char   *tmp;
-
          capacity *= 2;
-         tmp       = realloc( buf, capacity);
-         if( ! tmp)
-         {
-            free( buf);
-            return( NULL);
-         }
-         buf = tmp;
+         buf       = mulle_realloc( buf, capacity);
       }
 
       r = fread( &buf[ n], 1, capacity - n, stdin);
@@ -159,35 +148,79 @@ static void   print_token( FILE *out, struct mulle_cpp_token *token)
    if( ! length)
       return;
 
-   buf = malloc( length);
-   if( ! buf)
-      return;
+   buf = mulle_malloc( length);
    n = mulle_cpp_token_get_bytes( token, buf, length);
    if( n)
       fwrite( buf, 1, n, out);
-   free( buf);
+   mulle_free( buf);
 }
 
 
 static char   **include_paths;
 static int    n_include_paths;
+static char   **quote_paths;
+static int    n_quote_paths;
+static char   **system_paths;
+static int    n_system_paths;
+static char   *sysroot;
+static int    trace_headers;
 static char   *source_dir;
+
+
+static const char   *try_dir( const char *dir, const char *name,
+                              char *buf, size_t bufsize)
+{
+   if( ! dir)
+      return( NULL);
+   snprintf( buf, bufsize, "%s/%s", dir, name);
+   if( access( buf, R_OK) == 0)
+      return( buf);
+   return( NULL);
+}
+
+
+static const char   *find_in( char **dirs, int n,
+                              const char *name, char *buf, size_t bufsize)
+{
+   int          i;
+   const char   *found;
+
+   for( i = 0; i < n; i++)
+   {
+      found = try_dir( dirs[ i], name, buf, bufsize);
+      if( found)
+         return( found);
+   }
+   return( NULL);
+}
 
 
 static const char   *find_include( const char *name, int system,
                                    char *buf, size_t bufsize)
 {
-   int   i;
+   const char   *found;
 
-   if( ! system && source_dir)
+   if( ! system)
    {
-      snprintf( buf, bufsize, "%s/%s", source_dir, name);
-      if( access( buf, R_OK) == 0)
-         return( buf);
+      found = try_dir( source_dir, name, buf, bufsize);
+      if( found)
+         return( found);
+      found = find_in( quote_paths, n_quote_paths, name, buf, bufsize);
+      if( found)
+         return( found);
    }
-   for( i = 0; i < n_include_paths; i++)
+
+   found = find_in( include_paths, n_include_paths, name, buf, bufsize);
+   if( found)
+      return( found);
+
+   found = find_in( system_paths, n_system_paths, name, buf, bufsize);
+   if( found)
+      return( found);
+
+   if( sysroot)
    {
-      snprintf( buf, bufsize, "%s/%s", include_paths[ i], name);
+      snprintf( buf, bufsize, "%s/%s", sysroot, name);
       if( access( buf, R_OK) == 0)
          return( buf);
    }
@@ -210,10 +243,8 @@ static void   cache_store( const char *name, char *bytes)
 {
    struct include_cache_entry   *p;
 
-   p        = malloc( sizeof( *p));
-   if( ! p)
-      return;
-   p->name  = strdup( name);
+   p        = mulle_malloc( sizeof( *p));
+   p->name  = mulle_strdup( name);
    p->bytes = bytes;
    p->next  = include_cache;
    include_cache = p;
@@ -248,18 +279,16 @@ static int   include_callback( void *baton, const char *name, int system,
    if( ! found)
       return( 0);
 
+   if( trace_headers)
+      mulle_fprintf( stderr, "%s\n", found);
+
    buf = read_file( found, &len);
    if( ! buf)
       return( 0);
 
-   copy = malloc( len + 1);
-   if( ! copy)
-   {
-      free( buf);
-      return( 0);
-   }
+   copy = mulle_malloc( len + 1);
    memcpy( copy, buf, len + 1);
-   free( buf);
+   mulle_free( buf);
 
    cache_store( name, copy);
 
@@ -275,7 +304,7 @@ static void   diagnostic_callback( void *baton, const char *file, size_t line,
                                    const char *message)
 {
    (void) baton;
-   fprintf( stderr, "%s:%zu:%zu: %s: %s\n",
+   mulle_fprintf( stderr, "%s:%zu:%zu: %s: %s\n",
             file ? file : "<input>", line, column,
             severity >= 2 ? "error" : "warning", message);
 }
@@ -300,10 +329,16 @@ int   main( int argc, char *argv[])
 
    dialect_kind    = mulle_cpp_dialect_c;
    path = NULL;
-   include_paths   = malloc( sizeof( char *) * (size_t) argc);
+   include_paths   = mulle_malloc( sizeof( char *) * (size_t) argc);
    n_include_paths = 0;
-   defines         = malloc( sizeof( char *) * (size_t) argc);
-   undefines       = malloc( sizeof( char *) * (size_t) argc);
+   quote_paths     = mulle_malloc( sizeof( char *) * (size_t) argc);
+   n_quote_paths   = 0;
+   system_paths    = mulle_malloc( sizeof( char *) * (size_t) argc);
+   n_system_paths  = 0;
+   sysroot         = NULL;
+   trace_headers   = 0;
+   defines         = mulle_malloc( sizeof( char *) * (size_t) argc);
+   undefines       = mulle_malloc( sizeof( char *) * (size_t) argc);
    n_defines       = 0;
    n_undefines     = 0;
 
@@ -350,6 +385,50 @@ int   main( int argc, char *argv[])
          }
          continue;
       }
+      if( ! strcmp( argv[ i], "-H"))
+      {
+         trace_headers = 1;
+         continue;
+      }
+      if( ! strncmp( argv[ i], "-isystem", 8))
+      {
+         if( argv[ i][ 8])
+            system_paths[ n_system_paths++] = &argv[ i][ 8];
+         else if( i + 1 < argc)
+            system_paths[ n_system_paths++] = argv[ ++i];
+         else
+         {
+            usage();
+            return( 1);
+         }
+         continue;
+      }
+      if( ! strncmp( argv[ i], "-iquote", 7))
+      {
+         if( argv[ i][ 7])
+            quote_paths[ n_quote_paths++] = &argv[ i][ 7];
+         else if( i + 1 < argc)
+            quote_paths[ n_quote_paths++] = argv[ ++i];
+         else
+         {
+            usage();
+            return( 1);
+         }
+         continue;
+      }
+      if( ! strncmp( argv[ i], "-isysroot", 9))
+      {
+         if( argv[ i][ 9])
+            sysroot = &argv[ i][ 9];
+         else if( i + 1 < argc)
+            sysroot = argv[ ++i];
+         else
+         {
+            usage();
+            return( 1);
+         }
+         continue;
+      }
       if( ! strncmp( argv[ i], "-I", 2))
       {
          if( argv[ i][ 2])
@@ -389,7 +468,7 @@ int   main( int argc, char *argv[])
       name   = path;
       if( ! source)
       {
-         fprintf( stderr, "mulle-cpp: can not read \"%s\"\n", path);
+         mulle_fprintf( stderr, "mulle-cpp: can not read \"%s\"\n", path);
          return( 1);
       }
    }
@@ -399,7 +478,7 @@ int   main( int argc, char *argv[])
       name   = "<stdin>";
       if( ! source)
       {
-         fprintf( stderr, "mulle-cpp: can not read stdin\n");
+         mulle_fprintf( stderr, "mulle-cpp: can not read stdin\n");
          return( 1);
       }
    }
@@ -424,7 +503,7 @@ int   main( int argc, char *argv[])
    cpp = mulle_cpp_create( config);
    if( ! cpp)
    {
-      free( source);
+      mulle_free( source);
       return( 1);
    }
 
@@ -436,11 +515,11 @@ int   main( int argc, char *argv[])
    if( mulle_cpp_push_source( cpp, name, source, length) != mulle_cpp_ok)
    {
       mulle_cpp_destroy( cpp);
-      free( source);
+      mulle_free( source);
       return( 1);
    }
 
-   printf( "# 1 \"%s\"\n", name);
+   mulle_printf( "# 1 \"%s\"\n", name);
 
    {
       const char   *current_file;
@@ -461,14 +540,14 @@ int   main( int argc, char *argv[])
 
          if( token->file && strcmp( token->file, current_file))
          {
-            printf( "# %lu \"%s\"\n",
+            mulle_printf( "# %lu \"%s\"\n",
                     (unsigned long) token->line, token->file);
             current_file  = token->file;
             expected_line = token->line;
          }
          else if( token->line != expected_line)
          {
-            printf( "# %lu \"%s\"\n",
+            mulle_printf( "# %lu \"%s\"\n",
                     (unsigned long) token->line, current_file);
             expected_line = token->line;
          }
@@ -478,6 +557,6 @@ int   main( int argc, char *argv[])
    }
 
    mulle_cpp_destroy( cpp);
-   free( source);
+   mulle_free( source);
    return( rval == mulle_cpp_eof ? 0 : 1);
 }

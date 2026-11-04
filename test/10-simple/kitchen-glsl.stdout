@@ -1,7 +1,10 @@
 # 1 "kitchen-glsl.h"
+# 5 "kitchen-glsl.h"
 precision highp float;
 
+# 8 "kitchen-glsl.h"
 uniform float u_scale;
+# 13 "kitchen-glsl.h"
 void main( void)
 {
    gl_FragColor = vec4( ((3.14159) * (3.14159)) * u_scale, 1);

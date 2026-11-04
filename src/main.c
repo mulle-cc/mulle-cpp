@@ -401,8 +401,40 @@ int   main( int argc, char *argv[])
 
    printf( "# 1 \"%s\"\n", name);
 
-   while( (rval = mulle_cpp_next_token( cpp, &token)) == mulle_cpp_ok)
-      print_token( stdout, token);
+   {
+      const char   *current_file;
+      size_t       expected_line;
+
+      current_file  = name;
+      expected_line = 1;
+
+      while( (rval = mulle_cpp_next_token( cpp, &token)) == mulle_cpp_ok)
+      {
+         if( token->kind == mulle_cpp_token_newline)
+         {
+            print_token( stdout, token);
+            /* a newline token reports the line it terminates + 1 */
+            expected_line = token->line;
+            continue;
+         }
+
+         if( token->file && strcmp( token->file, current_file))
+         {
+            printf( "# %lu \"%s\"\n",
+                    (unsigned long) token->line, token->file);
+            current_file  = token->file;
+            expected_line = token->line;
+         }
+         else if( token->line != expected_line)
+         {
+            printf( "# %lu \"%s\"\n",
+                    (unsigned long) token->line, current_file);
+            expected_line = token->line;
+         }
+
+         print_token( stdout, token);
+      }
+   }
 
    mulle_cpp_destroy( cpp);
    free( source);

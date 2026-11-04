@@ -1,3 +1,5 @@
 # 1 "include.h"
+# 1 "included.h"
 typedef char *bar;
+# 2 "include.h"
 typedef char *foo;

@@ -1,6 +1,9 @@
 # 1 "kitchen-c.h"
+# 9 "kitchen-c.h"
 int big = 42;
+# 15 "kitchen-c.h"
 int not_missing;
+# 18 "kitchen-c.h"
 int main( void)
 {
    myfunc( ((((1) > (2) ? (1) : (2))) * (((1) > (2) ? (1) : (2)))));

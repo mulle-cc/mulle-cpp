@@ -557,7 +557,7 @@ int   main( int argc, char *argv[])
 
       mulle_buffer_sprintf( out, "# 1 \"%s\"\n", name);
 
-      current_file  = name;
+      current_file  = mulle_cpp_get_source_name( cpp);
       expected_line = 1;
       at_line_start = 1;
 

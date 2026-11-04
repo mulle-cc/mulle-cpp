@@ -75,6 +75,7 @@ do
    timeit "mulle-cpp"       "${bin}" "${input}"
    command -v gcc   >/dev/null && timeit "gcc -E -P"   gcc -E -P "${input}"
    command -v clang >/dev/null && timeit "clang -E -P" clang -E -P "${input}"
+   command -v tcc   >/dev/null && timeit "tcc -E -P"   tcc -E -P "${input}"
    echo
 done
 
@@ -84,4 +85,5 @@ then
    timeit "mulle-cpp"       "${bin}" -I /usr/include /usr/include/stdio.h
    command -v gcc   >/dev/null && timeit "gcc -E -P"   gcc -E -P /usr/include/stdio.h
    command -v clang >/dev/null && timeit "clang -E -P" clang -E -P /usr/include/stdio.h
+   command -v tcc   >/dev/null && timeit "tcc -E -P"   tcc -E -P /usr/include/stdio.h
 fi

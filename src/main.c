@@ -144,6 +144,13 @@ static void   print_token( FILE *out, struct mulle_cpp_token *token)
    char     *buf;
    size_t   n;
 
+   /* comments become a single space, like `cc -E` */
+   if( lexer_code_is_comment( token->code))
+   {
+      fputc( ' ', out);
+      return;
+   }
+
    length = mulle_cpp_token_get_length( token);
    if( ! length)
       return;

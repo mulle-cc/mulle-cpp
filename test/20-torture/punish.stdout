@@ -1,0 +1,87 @@
+# 1 "punish.c"
+# 7 "punish.c"
+ 
+
+ 
+# 17 "punish.c"
+int obj_macros = 0 + 1 + (1 + 1);
+const char *obj_string = "literal";
+int obj_empty = 1  2;
+
+ 
+# 28 "punish.c"
+int fn_macros = ((1) + (2)) + ((3) * (3)) + ((4) > (5) ? (4) : (5)) + 6 + 42;
+
+ 
+# 34 "punish.c"
+int nested = ((((2) * (2))) + (((2) * (2)))) + (1 + 1);
+
+ 
+# 40 "punish.c"
+const char *indirect = "1";
+
+ 
+# 45 "punish.c"
+const char *q1 = "hello";
+const char *q2 = "spaced   out";
+const char *q3 = "1 + 2";
+
+ 
+# 53 "punish.c"
+int var_alpha;
+int var_beta;
+int pasted = 1234;
+
+ 
+# 62 "punish.c"
+void use_variadic( void)
+{
+   emit( "%d %d", 1,2);
+   emit( "solo");
+   emit( "%d" ,3);
+   count_impl( a,b,c);
+}
+
+ 
+# 75 "punish.c"
+int rec = RECURSIVE;
+int mut = MUTUAL_A;
+
+ 
+# 82 "punish.c"
+int cond_high = 1;
+# 90 "punish.c"
+int cond_defined = 1;
+# 94 "punish.c"
+int cond_not_defined = 1;
+# 100 "punish.c"
+int cond_arithmetic = 1;
+# 106 "punish.c"
+int elif_taken = 1;
+# 111 "punish.c"
+ 
+# 116 "punish.c"
+int redefined = 1;
+# 119 "punish.c"
+ 
+int current_line = 120;
+const char *current_file = "punish.c";
+
+ 
+# 1 "punish-include.h"
+ 
+# 7 "punish-include.h"
+int included_var = 7;
+
+# 126 "punish.c"
+int after_include = included_var + 7;
+
+ 
+# 200 "virtual.c"
+int virtual_line = 200;
+# 300 "virtual.c"
+int virtual_line2 = 300;
+
+ 
+# 307 "virtual.c"
+int long_sum = ((10) +     (20));

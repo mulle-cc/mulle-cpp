@@ -523,11 +523,6 @@ int   main( int argc, char *argv[])
    config.reclaim_tokens       = 1;
 
    cpp = mulle_cpp_create( config);
-   if( ! cpp)
-   {
-      mulle_free( source);
-      return( 1);
-   }
 
    for( i = 0; i < n_defines; i++)
       mulle_cpp_define_macro( cpp, defines[ i]);

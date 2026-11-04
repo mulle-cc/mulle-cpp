@@ -1,0 +1,24 @@
+# 1 "source.c"
+1
+a + \
+b
+4
+/* jdhjadshjn 
+   dshjashjadshj
+    hjdsahjadsadsh
+*/
+9
+"hallo \
+mit \
+continuation"
+13
+# 1 "header.h" 1
+1
+u + \
+v
+4
+# 15 "source.c" 2
+15
+z - \
+b
+18

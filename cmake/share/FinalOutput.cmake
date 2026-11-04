@@ -10,12 +10,14 @@ if( NOT __FINAL_OUTPUT_C_CMAKE__)
    endif()
 
    #
+   # already printed by Environment
    #
-   #
-   message( STATUS "CMAKE_MODULE_PATH is ${CMAKE_MODULE_PATH}")
-   message( STATUS "CMAKE_BUILD_TYPE is ${CMAKE_BUILD_TYPE}")
-   message( STATUS "CMAKE_SYSTEM_NAME is ${CMAKE_SYSTEM_NAME}")
-   message( STATUS "BUILD_SHARED_LIBS is ${BUILD_SHARED_LIBS}")
+   # message( STATUS "CMAKE_MODULE_PATH is ${CMAKE_MODULE_PATH}")
+   # message( STATUS "CMAKE_BUILD_TYPE is ${CMAKE_BUILD_TYPE}")
+   # message( STATUS "CMAKE_SYSTEM_NAME is ${CMAKE_SYSTEM_NAME}")
+   # message( STATUS "BUILD_SHARED_LIBS is ${BUILD_SHARED_LIBS}")
+
+   message( STATUS "--- Final Settings ---")
 
    if( APPLE)
       message( STATUS "CMAKE_OSX_SYSROOT is ${CMAKE_OSX_SYSROOT}")
@@ -39,6 +41,7 @@ if( NOT __FINAL_OUTPUT_C_CMAKE__)
    message( STATUS "CMAKE_EXE_LINKER_FLAGS is ${CMAKE_EXE_LINKER_FLAGS}")
    message( STATUS "CMAKE_SHARED_LINKER_FLAGS is ${CMAKE_SHARED_LINKER_FLAGS}")
    message( STATUS "CMAKE_STATIC_LINKER_FLAGS is ${CMAKE_STATIC_LINKER_FLAGS}")
+   message( STATUS "CMAKE_INSTALL_RPATH=\"${CMAKE_INSTALL_RPATH}\"" )
 
    include( FinalOutputAuxC OPTIONAL)
 

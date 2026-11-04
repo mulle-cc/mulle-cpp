@@ -1,0 +1,2 @@
+#if (!defined(_STDDEF_H) && !defined(__STDDEF_H__)) || defined(__need_wint_t)
+#endif

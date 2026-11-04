@@ -1,0 +1,243 @@
+// !$*UTF8*$!
+{
+	archiveVersion = 1;
+	classes = {
+	};
+	objectVersion = 50;
+	objects = {
+
+/* Begin PBXBuildFile section */
+		4127C7DC246ED05900419EDE /* main.m in Sources */ = {isa = PBXBuildFile; fileRef = 4127C7CA246ECFF800419EDE /* main.m */; };
+		41ADD4E524E53EBD0085C4BA /* libxxhash.a in Frameworks */ = {isa = PBXBuildFile; fileRef = 41ADD4E424E53EBD0085C4BA /* libxxhash.a */; };
+		41ADD4E824E53EDE0085C4BA /* libmulle-allocator.a in Frameworks */ = {isa = PBXBuildFile; fileRef = 41ADD4E624E53EDE0085C4BA /* libmulle-allocator.a */; };
+		41ADD4E924E53EDE0085C4BA /* libmulle-container.a in Frameworks */ = {isa = PBXBuildFile; fileRef = 41ADD4E724E53EDE0085C4BA /* libmulle-container.a */; };
+/* End PBXBuildFile section */
+
+/* Begin PBXCopyFilesBuildPhase section */
+		4184B224246ECF7800EF66B4 /* CopyFiles */ = {
+			isa = PBXCopyFilesBuildPhase;
+			buildActionMask = 2147483647;
+			dstPath = /usr/share/man/man1/;
+			dstSubfolderSpec = 0;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 1;
+		};
+/* End PBXCopyFilesBuildPhase section */
+
+/* Begin PBXFileReference section */
+		4127C7CA246ECFF800419EDE /* main.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; path = main.m; sourceTree = "<group>"; };
+		4184B226246ECF7800EF66B4 /* mulle-cpp */ = {isa = PBXFileReference; explicitFileType = "compiled.mach-o.executable"; includeInIndex = 0; path = "mulle-cpp"; sourceTree = BUILT_PRODUCTS_DIR; };
+		41ADD4C124E536720085C4BA /* reflect */ = {isa = PBXFileReference; lastKnownFileType = folder; path = reflect; sourceTree = "<group>"; };
+		41ADD4C524E536720085C4BA /* import-private.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; path = "import-private.h"; sourceTree = "<group>"; };
+		41ADD4CD24E536730085C4BA /* import.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; path = import.h; sourceTree = "<group>"; };
+		41ADD4D324E536730085C4BA /* include.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; path = include.h; sourceTree = "<group>"; };
+		41ADD4D424E536730085C4BA /* include-private.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; path = "include-private.h"; sourceTree = "<group>"; };
+		41ADD4DB24E536740085C4BA /* version.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; path = version.h; sourceTree = "<group>"; };
+		41ADD4E424E53EBD0085C4BA /* libxxhash.a */ = {isa = PBXFileReference; lastKnownFileType = archive.ar; name = libxxhash.a; path = dependency/lib/libxxhash.a; sourceTree = "<group>"; };
+		41ADD4E624E53EDE0085C4BA /* libmulle-allocator.a */ = {isa = PBXFileReference; lastKnownFileType = archive.ar; name = "libmulle-allocator.a"; path = "dependency/lib/libmulle-allocator.a"; sourceTree = "<group>"; };
+		41ADD4E724E53EDE0085C4BA /* libmulle-container.a */ = {isa = PBXFileReference; lastKnownFileType = archive.ar; name = "libmulle-container.a"; path = "dependency/lib/libmulle-container.a"; sourceTree = "<group>"; };
+/* End PBXFileReference section */
+
+/* Begin PBXFrameworksBuildPhase section */
+		4184B223246ECF7800EF66B4 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				41ADD4E924E53EDE0085C4BA /* libmulle-container.a in Frameworks */,
+				41ADD4E824E53EDE0085C4BA /* libmulle-allocator.a in Frameworks */,
+				41ADD4E524E53EBD0085C4BA /* libxxhash.a in Frameworks */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXFrameworksBuildPhase section */
+
+/* Begin PBXGroup section */
+		4127C7D8246ED00B00419EDE /* src */ = {
+			isa = PBXGroup;
+			children = (
+				41ADD4C524E536720085C4BA /* import-private.h */,
+				41ADD4CD24E536730085C4BA /* import.h */,
+				41ADD4D424E536730085C4BA /* include-private.h */,
+				41ADD4D324E536730085C4BA /* include.h */,
+				4127C7CA246ECFF800419EDE /* main.m */,
+				41ADD4C124E536720085C4BA /* reflect */,
+				41ADD4DB24E536740085C4BA /* version.h */,
+			);
+			path = src;
+			sourceTree = "<group>";
+		};
+		4184B21D246ECF7800EF66B4 = {
+			isa = PBXGroup;
+			children = (
+				4127C7D8246ED00B00419EDE /* src */,
+				4184B227246ECF7800EF66B4 /* Products */,
+				41ADD4E324E53EBD0085C4BA /* Frameworks */,
+			);
+			sourceTree = "<group>";
+		};
+		4184B227246ECF7800EF66B4 /* Products */ = {
+			isa = PBXGroup;
+			children = (
+				4184B226246ECF7800EF66B4 /* mulle-cpp */,
+			);
+			name = Products;
+			sourceTree = "<group>";
+		};
+		41ADD4E324E53EBD0085C4BA /* Frameworks */ = {
+			isa = PBXGroup;
+			children = (
+				41ADD4E624E53EDE0085C4BA /* libmulle-allocator.a */,
+				41ADD4E724E53EDE0085C4BA /* libmulle-container.a */,
+				41ADD4E424E53EBD0085C4BA /* libxxhash.a */,
+			);
+			name = Frameworks;
+			sourceTree = "<group>";
+		};
+/* End PBXGroup section */
+
+/* Begin PBXNativeTarget section */
+		4184B225246ECF7800EF66B4 /* mulle-cpp-tool */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 4184B22D246ECF7800EF66B4 /* Build configuration list for PBXNativeTarget "mulle-cpp-tool" */;
+			buildPhases = (
+				4184B222246ECF7800EF66B4 /* Sources */,
+				4184B223246ECF7800EF66B4 /* Frameworks */,
+				4184B224246ECF7800EF66B4 /* CopyFiles */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			name = "mulle-cpp-tool";
+			productName = "mulle-cpp";
+			productReference = 4184B226246ECF7800EF66B4 /* mulle-cpp */;
+			productType = "com.apple.product-type.tool";
+		};
+/* End PBXNativeTarget section */
+
+/* Begin PBXProject section */
+		4184B21E246ECF7800EF66B4 /* Project object */ = {
+			isa = PBXProject;
+			attributes = {
+				LastUpgradeCheck = 1120;
+				ORGANIZATIONNAME = "Nat!";
+				TargetAttributes = {
+					4184B225246ECF7800EF66B4 = {
+						CreatedOnToolsVersion = 11.2.1;
+					};
+				};
+			};
+			buildConfigurationList = 4184B221246ECF7800EF66B4 /* Build configuration list for PBXProject "mulle-cpp" */;
+			compatibilityVersion = "Xcode 9.3";
+			developmentRegion = en;
+			hasScannedForEncodings = 0;
+			knownRegions = (
+				en,
+				Base,
+			);
+			mainGroup = 4184B21D246ECF7800EF66B4;
+			productRefGroup = 4184B227246ECF7800EF66B4 /* Products */;
+			projectDirPath = "";
+			projectRoot = "";
+			targets = (
+				4184B225246ECF7800EF66B4 /* mulle-cpp-tool */,
+			);
+		};
+/* End PBXProject section */
+
+/* Begin PBXSourcesBuildPhase section */
+		4184B222246ECF7800EF66B4 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				4127C7DC246ED05900419EDE /* main.m in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXSourcesBuildPhase section */
+
+/* Begin XCBuildConfiguration section */
+		4184B22B246ECF7800EF66B4 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				GCC_PREPROCESSOR_DEFINITIONS = USE_APPLE_FOUNDATION;
+				MACOSX_DEPLOYMENT_TARGET = 10.6;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SYSTEM_HEADER_SEARCH_PATHS = "$(PROJECT_DIR)/dependencies/include";
+				USE_HEADERMAP = NO;
+			};
+			name = Debug;
+		};
+		4184B22C246ECF7800EF66B4 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				GCC_PREPROCESSOR_DEFINITIONS = USE_APPLE_FOUNDATION;
+				MACOSX_DEPLOYMENT_TARGET = 10.6;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SYSTEM_HEADER_SEARCH_PATHS = "$(PROJECT_DIR)/dependencies/include";
+				USE_HEADERMAP = NO;
+			};
+			name = Release;
+		};
+		4184B22E246ECF7800EF66B4 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				LIBRARY_SEARCH_PATHS = (
+					dependency/lib,
+					"$(PROJECT_DIR)/dependency/lib",
+				);
+				OTHER_LDFLAGS = (
+					"-force_load",
+					"$(BUILT_PRODUCTS_DIR)/libmulle-cpp.a",
+				);
+				PRODUCT_NAME = "mulle-cpp";
+				SYSTEM_HEADER_SEARCH_PATHS = dependency/include;
+				USER_HEADER_SEARCH_PATHS = src/reflect;
+			};
+			name = Debug;
+		};
+		4184B22F246ECF7800EF66B4 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				LIBRARY_SEARCH_PATHS = (
+					dependency/lib,
+					"$(PROJECT_DIR)/dependency/lib",
+				);
+				OTHER_LDFLAGS = (
+					"-force_load",
+					"$(BUILT_PRODUCTS_DIR)/libmulle-cpp.a",
+				);
+				PRODUCT_NAME = "mulle-cpp";
+				SYSTEM_HEADER_SEARCH_PATHS = dependency/include;
+				USER_HEADER_SEARCH_PATHS = src/reflect;
+			};
+			name = Release;
+		};
+/* End XCBuildConfiguration section */
+
+/* Begin XCConfigurationList section */
+		4184B221246ECF7800EF66B4 /* Build configuration list for PBXProject "mulle-cpp" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				4184B22B246ECF7800EF66B4 /* Debug */,
+				4184B22C246ECF7800EF66B4 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		4184B22D246ECF7800EF66B4 /* Build configuration list for PBXNativeTarget "mulle-cpp-tool" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				4184B22E246ECF7800EF66B4 /* Debug */,
+				4184B22F246ECF7800EF66B4 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+/* End XCConfigurationList section */
+	};
+	rootObject = 4184B21E246ECF7800EF66B4 /* Project object */;
+}

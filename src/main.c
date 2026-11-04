@@ -144,7 +144,12 @@ static char   *read_stdin( size_t *length)
 }
 
 
-static void   print_token( FILE *out, struct mulle_cpp_token *token)
+/* All output goes through a flushable buffer: we append with plain
+ * mulle-buffer operations and the buffer hands whole chunks to stdio (via a
+ * fwrite flusher) when it fills, instead of one stdio call per token. */
+#define OUTPUT_BUFFER_SIZE   (64 * 1024)
+
+static void   print_token( struct mulle_buffer *out, struct mulle_cpp_token *token)
 {
    struct lexer_range   *range;
    size_t               i;
@@ -153,7 +158,7 @@ static void   print_token( FILE *out, struct mulle_cpp_token *token)
    /* comments become a single space, like `cc -E` */
    if( lexer_code_is_comment( token->code))
    {
-      fputc( ' ', out);
+      mulle_buffer_add_char( out, ' ');
       return;
    }
 
@@ -164,7 +169,8 @@ static void   print_token( FILE *out, struct mulle_cpp_token *token)
    {
       range = mulle_cpp_token_get_range( token, i);
       if( range->end > range->start)
-         fwrite( range->start, 1, (size_t) (range->end - range->start), out);
+         mulle_buffer_add_bytes( out, range->start,
+                                 (size_t) (range->end - range->start));
    }
 }
 
@@ -535,12 +541,21 @@ int   main( int argc, char *argv[])
       return( 1);
    }
 
-   mulle_printf( "# 1 \"%s\"\n", name);
-
    {
-      const char   *current_file;
-      size_t       expected_line;
-      int          at_line_start;
+      struct mulle_flushablebuffer   output;
+      struct mulle_buffer            *out;
+      char                           storage[ OUTPUT_BUFFER_SIZE];
+      const char                     *current_file;
+      size_t                         expected_line;
+      int                            at_line_start;
+
+      mulle_flushablebuffer_init_with_static_bytes( &output, storage,
+                                                    sizeof( storage),
+                                                    _mulle_flushablebuffer_fwrite,
+                                                    stdout, NULL);
+      out = mulle_flushablebuffer_as_buffer( &output);
+
+      mulle_buffer_sprintf( out, "# 1 \"%s\"\n", name);
 
       current_file  = name;
       expected_line = 1;
@@ -550,7 +565,7 @@ int   main( int argc, char *argv[])
       {
          if( token->kind == mulle_cpp_token_newline)
          {
-            print_token( stdout, token);
+            print_token( out, token);
             /* a newline token reports the line it terminates + 1 */
             expected_line = token->line;
             at_line_start = 1;
@@ -563,9 +578,9 @@ int   main( int argc, char *argv[])
              strcmp( token->file, current_file))
          {
             if( ! at_line_start)
-               fputc( '\n', stdout);
-            mulle_printf( "# %lu \"%s\"\n",
-                    (unsigned long) token->line, token->file);
+               mulle_buffer_add_char( out, '\n');
+            mulle_buffer_sprintf( out, "# %lu \"%s\"\n",
+                                  (unsigned long) token->line, token->file);
             current_file  = token->file;
             expected_line = token->line;
             at_line_start = 1;
@@ -576,16 +591,18 @@ int   main( int argc, char *argv[])
              * jump in mid-line (a line continuation) is not a marker */
             if( at_line_start)
             {
-               mulle_printf( "# %lu \"%s\"\n",
-                       (unsigned long) token->line, current_file);
+               mulle_buffer_sprintf( out, "# %lu \"%s\"\n",
+                                     (unsigned long) token->line, current_file);
                at_line_start = 1;
             }
             expected_line = token->line;
          }
 
-         print_token( stdout, token);
+         print_token( out, token);
          at_line_start = 0;
       }
+
+      mulle_flushablebuffer_done( &output);
    }
 
    mulle_cpp_destroy( cpp);

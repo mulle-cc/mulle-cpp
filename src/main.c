@@ -60,6 +60,8 @@ static void   usage( void)
             "   With no sourcefile (or '-') stdin is read.\n"
             "\n"
             "Options:\n"
+            "   -D<name>[=<value>]  define a macro\n"
+            "   -U<name>            undefine a macro\n"
             "   -I<dir>         add <dir> to the include search path\n"
             "   --glsl          use the GLSL ES 1.00 dialect\n"
             "   --glsl-strict   use the strict GLSL ES 1.00 dialect\n"
@@ -291,11 +293,19 @@ int   main( int argc, char *argv[])
    int                        i;
    int                        rval;
    enum mulle_cpp_dialect_kind dialect_kind;
+   char                       **defines;
+   char                       **undefines;
+   int                        n_defines;
+   int                        n_undefines;
 
    dialect_kind    = mulle_cpp_dialect_c;
    path = NULL;
    include_paths   = malloc( sizeof( char *) * (size_t) argc);
    n_include_paths = 0;
+   defines         = malloc( sizeof( char *) * (size_t) argc);
+   undefines       = malloc( sizeof( char *) * (size_t) argc);
+   n_defines       = 0;
+   n_undefines     = 0;
 
    for( i = 1; i < argc; i++)
    {
@@ -312,6 +322,32 @@ int   main( int argc, char *argv[])
       if( ! strcmp( argv[ i], "--glsl-strict"))
       {
          dialect_kind = mulle_cpp_dialect_glsl_es_100_strict;
+         continue;
+      }
+      if( ! strncmp( argv[ i], "-D", 2))
+      {
+         if( argv[ i][ 2])
+            defines[ n_defines++] = &argv[ i][ 2];
+         else if( i + 1 < argc)
+            defines[ n_defines++] = argv[ ++i];
+         else
+         {
+            usage();
+            return( 1);
+         }
+         continue;
+      }
+      if( ! strncmp( argv[ i], "-U", 2))
+      {
+         if( argv[ i][ 2])
+            undefines[ n_undefines++] = &argv[ i][ 2];
+         else if( i + 1 < argc)
+            undefines[ n_undefines++] = argv[ ++i];
+         else
+         {
+            usage();
+            return( 1);
+         }
          continue;
       }
       if( ! strncmp( argv[ i], "-I", 2))
@@ -391,6 +427,11 @@ int   main( int argc, char *argv[])
       free( source);
       return( 1);
    }
+
+   for( i = 0; i < n_defines; i++)
+      mulle_cpp_define_macro( cpp, defines[ i]);
+   for( i = 0; i < n_undefines; i++)
+      mulle_cpp_undef_macro( cpp, undefines[ i]);
 
    if( mulle_cpp_push_source( cpp, name, source, length) != mulle_cpp_ok)
    {

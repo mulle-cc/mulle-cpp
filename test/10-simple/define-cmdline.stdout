@@ -1,0 +1,2 @@
+# 1 "define-cmdline.h"
+const char *greeting = world;

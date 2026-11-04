@@ -1,0 +1,4 @@
+# 1 "corpus-paste.h"
+# 3 "corpus-paste.h"
+int var_x;
+int v = 12;

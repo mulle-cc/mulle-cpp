@@ -1,0 +1,4 @@
+# 1 "corpus-multiline.h"
+# 7 "corpus-multiline.h"
+int r = ((1) + (2));
+void f(void) { do {       g();    } while(0); }

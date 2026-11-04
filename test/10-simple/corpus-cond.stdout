@@ -1,0 +1,7 @@
+# 1 "corpus-cond.h"
+# 3 "corpus-cond.h"
+int big;
+# 10 "corpus-cond.h"
+int has_n;
+# 15 "corpus-cond.h"
+int yes;

@@ -1,0 +1,7 @@
+# 1 "corpus-arith.h"
+# 2 "corpus-arith.h"
+int ok;
+# 5 "corpus-arith.h"
+int octal;
+# 8 "corpus-arith.h"
+int or_test;

@@ -1,0 +1,4 @@
+# 1 "corpus-variadic.h"
+# 3 "corpus-variadic.h"
+printf("%d", 1);
+printf("hi");

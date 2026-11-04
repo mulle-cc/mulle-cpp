@@ -510,6 +510,9 @@ int   main( int argc, char *argv[])
    mulle_cpp_dialect_init( &config.dialect, dialect_kind);
    config.callbacks.include    = include_callback;
    config.callbacks.diagnostic = diagnostic_callback;
+   /* streaming cpp -> stdout never retains tokens, so recycle the token
+    * arena to keep memory (and page faults) bounded */
+   config.reclaim_tokens       = 1;
 
    cpp = mulle_cpp_create( config);
    if( ! cpp)

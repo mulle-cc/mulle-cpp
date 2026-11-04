@@ -552,7 +552,10 @@ int   main( int argc, char *argv[])
             continue;
          }
 
-         if( token->file && strcmp( token->file, current_file))
+         /* tokens from the same source share the file pointer, so the common
+          * case is a pointer compare; only strcmp across different pointers */
+         if( token->file && token->file != current_file &&
+             strcmp( token->file, current_file))
          {
             if( ! at_line_start)
                fputc( '\n', stdout);

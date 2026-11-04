@@ -133,3 +133,36 @@ int continued = ((1) + (2));
 # 382 "virtual.c"
 int after_pragma = 1;
 
+ 
+# 386 "virtual.c"
+int op_macro = 3 + 4;
+
+ 
+# 390 "virtual.c"
+int (*fp)( int) = FN;
+int fn_value = ((5) + 1);
+
+ 
+# 396 "virtual.c"
+int flag_is_set = 1;
+# 399 "virtual.c"
+ 
+# 401 "virtual.c"
+int self_fn = SELF_FN( 1);
+
+ 
+# 405 "virtual.c"
+int ternary_shift = 1;
+# 408 "virtual.c"
+ 
+# 500 "generated.c"
+int in_generated = 1;
+# 1 "punish-include2.h"
+ 
+# 5 "punish-include2.h"
+int second_included = 11;
+
+# 502 "generated.c"
+int after_line_include = second_included;
+
+

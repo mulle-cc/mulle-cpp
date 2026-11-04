@@ -213,3 +213,34 @@ int continued = ADD( 1, \
 
 int after_pragma = 1;
 
+/* --- macro expanding to an operator ---------------------------------- */
+#define PLUS +
+int op_macro = 3 PLUS 4;
+
+/* --- function macro used as identifier (not a call) ------------------ */
+#define FN(x) ((x) + 1)
+int (*fp)( int) = FN;
+int fn_value = FN( 5);
+
+/* --- empty body macro used with #ifdef ------------------------------- */
+#define FLAG_ONLY
+#ifdef FLAG_ONLY
+int flag_is_set = 1;
+#endif
+
+/* --- self-referential function macro (recursion guard) --------------- */
+#define SELF_FN(x) SELF_FN( x)
+int self_fn = SELF_FN( 1);
+
+/* --- ternary and shift in #if ---------------------------------------- */
+#if (1 ? 2 : 3) == 2 && (1 << 2) == 4 && (16 >> 2) == 4
+int ternary_shift = 1;
+#endif
+
+/* --- #line then include, to force return marker ---------------------- */
+#line 500 "generated.c"
+int in_generated = 1;
+#include "punish-include2.h"
+int after_line_include = second_included;
+
+

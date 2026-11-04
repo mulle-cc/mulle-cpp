@@ -1,0 +1,9 @@
+# 1 "kitchen-c.h"
+int big = 42;
+int not_missing;
+int main( void)
+{
+   myfunc( ((((1) > (2) ? (1) : (2))) * (((1) > (2) ? (1) : (2)))));
+   log_call( "%d", 42);
+   return( 0);
+}

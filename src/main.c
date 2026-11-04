@@ -60,7 +60,9 @@ static void   usage( void)
             "   With no sourcefile (or '-') stdin is read.\n"
             "\n"
             "Options:\n"
-            "   -I<dir>   add <dir> to the include search path\n"
+            "   -I<dir>         add <dir> to the include search path\n"
+            "   --glsl          use the GLSL ES 1.00 dialect\n"
+            "   --glsl-strict   use the strict GLSL ES 1.00 dialect\n"
             "\n");
 }
 
@@ -288,7 +290,9 @@ int   main( int argc, char *argv[])
    size_t                     length;
    int                        i;
    int                        rval;
+   enum mulle_cpp_dialect_kind dialect_kind;
 
+   dialect_kind    = mulle_cpp_dialect_c;
    path = NULL;
    include_paths   = malloc( sizeof( char *) * (size_t) argc);
    n_include_paths = 0;
@@ -299,6 +303,16 @@ int   main( int argc, char *argv[])
       {
          ++i;
          break;
+      }
+      if( ! strcmp( argv[ i], "--glsl"))
+      {
+         dialect_kind = mulle_cpp_dialect_glsl_es_100;
+         continue;
+      }
+      if( ! strcmp( argv[ i], "--glsl-strict"))
+      {
+         dialect_kind = mulle_cpp_dialect_glsl_es_100_strict;
+         continue;
       }
       if( ! strncmp( argv[ i], "-I", 2))
       {
@@ -367,9 +381,8 @@ int   main( int argc, char *argv[])
    }
 
    memset( &config, 0, sizeof( config));
-   config.dialect.kind          = mulle_cpp_dialect_c;
-   config.dialect.allow_include = 1;
-   config.callbacks.include   = include_callback;
+   mulle_cpp_dialect_init( &config.dialect, dialect_kind);
+   config.callbacks.include    = include_callback;
    config.callbacks.diagnostic = diagnostic_callback;
 
    cpp = mulle_cpp_create( config);

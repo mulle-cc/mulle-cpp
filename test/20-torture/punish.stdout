@@ -165,4 +165,45 @@ int second_included = 11;
 # 502 "generated.c"
 int after_line_include = second_included;
 
+ 
+# 506 "generated.c"
+emit( "%d %d", 7,8);
+
+ 
+# 510 "generated.c"
+join_all( "%d %d %d",1,2,3);
+
+ 
+# 514 "generated.c"
+int char_const_ok = 1;
+# 517 "generated.c"
+ 
+# 1 "punish-fresh.h"
+ 
+int fresh_imported = 21;
+# 521 "generated.c"
+int after_import = fresh_imported;
+
+ 
+# 525 "generated.c"
+int name_suffix;
+
+ 
+# 531 "generated.c"
+int temp_undefed = 1;
+# 534 "generated.c"
+ 
+# 536 "generated.c"
+int after_warning = 1;
+
+ 
+# 1 "punish-next.h"
+ 
+int next_included = 31;
+# 540 "generated.c"
+int after_include_next = next_included;
+
+
+
+
 

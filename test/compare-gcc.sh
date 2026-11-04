@@ -73,7 +73,7 @@ do
    do
       [ -e "${f}" ] || continue
       case "${f}" in
-         *included.h|*/inc-*/*|*-include.h|*-include2.h|*/include-*.h) continue ;;
+         *included.h|*/inc-*/*|*-include.h|*-include2.h|*-fresh.h|*-next.h|*/include-*.h) continue ;;
       esac
 
       gccout="$( gcc -E -P "${f}" 2>/dev/null )" || { echo "skip: ${f} (gcc -P failed)"; continue; }

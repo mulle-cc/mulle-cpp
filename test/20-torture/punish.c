@@ -243,4 +243,45 @@ int in_generated = 1;
 #include "punish-include2.h"
 int after_line_include = second_included;
 
+/* --- name... variadic parameter form --------------------------------- */
+#define CALLN(fmt, args...) emit( fmt, args)
+CALLN( "%d %d", 7, 8);
+
+/* --- multi-argument ##__VA_ARGS__ (comma-joining path) --------------- */
+#define JOIN(fmt, ...) join_all( fmt, ##__VA_ARGS__)
+JOIN( "%d %d %d", 1, 2, 3);
+
+/* --- character constants in #if -------------------------------------- */
+#if 'A' == 65 && 'z' == 122
+int char_const_ok = 1;
+#endif
+
+/* --- #import (include once) ------------------------------------------ */
+#import "punish-fresh.h"
+#import "punish-fresh.h"
+
+int after_import = fresh_imported;
+
+/* --- paste with a literal (non-parameter) right operand -------------- */
+#define SUFFIX(x) x ## _suffix
+int SUFFIX( name);
+
+/* --- #undef of a defined macro, then verify it is gone --------------- */
+#define TEMP 1
+#undef TEMP
+#ifndef TEMP
+int temp_undefed = 1;
+#endif
+
+/* --- #warning goes to the diagnostic callback, does not abort -------- */
+#warning this is only a warning
+int after_warning = 1;
+
+/* --- #include_next (treated like #include when no search path) ------- */
+#include_next "punish-next.h"
+int after_include_next = next_included;
+
+
+
+
 

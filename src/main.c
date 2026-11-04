@@ -146,8 +146,8 @@ static char   *read_stdin( size_t *length)
 
 static void   print_token( FILE *out, struct mulle_cpp_token *token)
 {
-   size_t   length;
-   size_t   n;
+   struct lexer_range   *range;
+   size_t               i;
 
    /* comments become a single space, like `cc -E` */
    if( lexer_code_is_comment( token->code))
@@ -156,15 +156,13 @@ static void   print_token( FILE *out, struct mulle_cpp_token *token)
       return;
    }
 
-   length = mulle_cpp_token_get_length( token);
-   if( ! length)
-      return;
-
-   mulle_alloca_do( buf, char, length)
+   /* write the referenced source ranges directly (usually a single range),
+    * avoiding a scratch copy and a second pass over the ranges */
+   for( i = 0; i < token->nranges; i++)
    {
-      n = mulle_cpp_token_get_bytes( token, buf, length);
-      if( n)
-         fwrite( buf, 1, n, out);
+      range = &token->ranges[ i];
+      if( range->end > range->start)
+         fwrite( range->start, 1, (size_t) (range->end - range->start), out);
    }
 }
 

@@ -37,6 +37,18 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
+#include <unistd.h>
+
+
+struct include_cache_entry
+{
+   struct include_cache_entry   *next;
+   char                         *name;
+   char                         *bytes;
+};
+
+
+static struct include_cache_entry   *include_cache;
 
 
 static void   usage( void)
@@ -46,6 +58,9 @@ static void   usage( void)
             "\n"
             "   Preprocess C source and write the result to stdout.\n"
             "   With no sourcefile (or '-') stdin is read.\n"
+            "\n"
+            "Options:\n"
+            "   -I<dir>   add <dir> to the include search path\n"
             "\n");
 }
 
@@ -150,6 +165,118 @@ static void   print_token( FILE *out, struct mulle_cpp_token *token)
 }
 
 
+static char   **include_paths;
+static int    n_include_paths;
+static char   *source_dir;
+
+
+static const char   *find_include( const char *name, int system,
+                                   char *buf, size_t bufsize)
+{
+   int   i;
+
+   if( ! system && source_dir)
+   {
+      snprintf( buf, bufsize, "%s/%s", source_dir, name);
+      if( access( buf, R_OK) == 0)
+         return( buf);
+   }
+   for( i = 0; i < n_include_paths; i++)
+   {
+      snprintf( buf, bufsize, "%s/%s", include_paths[ i], name);
+      if( access( buf, R_OK) == 0)
+         return( buf);
+   }
+   return( NULL);
+}
+
+
+static char   *cache_lookup( const char *name)
+{
+   struct include_cache_entry   *p;
+
+   for( p = include_cache; p; p = p->next)
+      if( ! strcmp( p->name, name))
+         return( p->bytes);
+   return( NULL);
+}
+
+
+static void   cache_store( const char *name, char *bytes)
+{
+   struct include_cache_entry   *p;
+
+   p        = malloc( sizeof( *p));
+   if( ! p)
+      return;
+   p->name  = strdup( name);
+   p->bytes = bytes;
+   p->next  = include_cache;
+   include_cache = p;
+}
+
+
+static int   include_callback( void *baton, const char *name, int system,
+                               const void **bytes, size_t *length,
+                               const char **resolved_name)
+{
+   char   path[ 4096];
+   char   *buf;
+   size_t len;
+   char   *cached;
+   char   *copy;
+   const char   *found;
+
+   (void) baton;
+   (void) system;
+
+   cached = cache_lookup( name);
+   if( cached)
+   {
+      *bytes         = cached;
+      *length        = strlen( cached);
+      *resolved_name = name;
+      return( 1);
+   }
+
+   found = find_include( name, system, path, sizeof( path));
+
+   if( ! found)
+      return( 0);
+
+   buf = read_file( found, &len);
+   if( ! buf)
+      return( 0);
+
+   copy = malloc( len + 1);
+   if( ! copy)
+   {
+      free( buf);
+      return( 0);
+   }
+   memcpy( copy, buf, len + 1);
+   free( buf);
+
+   cache_store( name, copy);
+
+   *bytes         = copy;
+   *length        = len;
+   *resolved_name = name;
+   return( 1);
+}
+
+
+static void   diagnostic_callback( void *baton, const char *file, size_t line,
+                                   size_t column, int severity,
+                                   const char *message)
+{
+   (void) baton;
+   fprintf( stderr, "%s:%zu:%zu: %s: %s\n",
+            file ? file : "<input>", line, column,
+            severity >= 2 ? "error" : "warning", message);
+}
+
+
 int   main( int argc, char *argv[])
 {
    struct mulle_cpp           *cpp;
@@ -163,12 +290,28 @@ int   main( int argc, char *argv[])
    int                        rval;
 
    path = NULL;
+   include_paths   = malloc( sizeof( char *) * (size_t) argc);
+   n_include_paths = 0;
+
    for( i = 1; i < argc; i++)
    {
       if( ! strcmp( argv[ i], "--"))
       {
          ++i;
          break;
+      }
+      if( ! strncmp( argv[ i], "-I", 2))
+      {
+         if( argv[ i][ 2])
+            include_paths[ n_include_paths++] = &argv[ i][ 2];
+         else if( i + 1 < argc)
+            include_paths[ n_include_paths++] = argv[ ++i];
+         else
+         {
+            usage();
+            return( 1);
+         }
+         continue;
       }
       if( argv[ i][ 0] != '-')
       {
@@ -211,8 +354,23 @@ int   main( int argc, char *argv[])
       }
    }
 
+   if( path && strcmp( path, "-"))
+   {
+      const char   *slash;
+
+      source_dir = strdup( path);
+      slash      = strrchr( source_dir, '/');
+      if( slash)
+         ((char *) slash)[ 0] = 0;
+      else
+         strcpy( source_dir, ".");
+   }
+
    memset( &config, 0, sizeof( config));
-   config.dialect.kind = mulle_cpp_dialect_c;
+   config.dialect.kind          = mulle_cpp_dialect_c;
+   config.dialect.allow_include = 1;
+   config.callbacks.include   = include_callback;
+   config.callbacks.diagnostic = diagnostic_callback;
 
    cpp = mulle_cpp_create( config);
    if( ! cpp)

@@ -605,6 +605,7 @@ int   main( int argc, char *argv[])
       mulle_flushablebuffer_done( &output);
    }
 
+#ifdef MULLE_TEST
    mulle_cpp_destroy( cpp);
    mulle_free( source);
    mulle_free( include_paths);
@@ -612,5 +613,16 @@ int   main( int argc, char *argv[])
    mulle_free( system_paths);
    mulle_free( defines);
    mulle_free( undefines);
+#else
+   /* process exits immediately; let the OS reclaim everything. Avoids the
+    * teardown cost of walking arenas and freeing vectors */
+   (void) cpp;
+   (void) source;
+   (void) include_paths;
+   (void) quote_paths;
+   (void) system_paths;
+   (void) defines;
+   (void) undefines;
+#endif
    return( rval == mulle_cpp_eof ? 0 : 1);
 }

@@ -137,3 +137,79 @@ int virtual_line2 = __LINE__;
     (b))
 
 int long_sum = LONG_SUM( 10, 20);
+
+/* --- undefined identifiers in #if evaluate to 0 ----------------------- */
+#if UNDEFINED_ID
+int undef_is_true = 1;
+#else
+int undef_is_false = 1;
+#endif
+
+#if defined UNPAREN
+int unparen_true = 1;
+#elif defined( UNPAREN)
+int unparen_true2 = 1;
+#else
+int unparen_false = 1;
+#endif
+
+/* --- #if operator precedence and parentheses -------------------------- */
+#if 1 + 2 * 3 == 7 && (1 + 2) * 3 == 9 && -1 < 0 && ~0 == -1
+int precedence_ok = 1;
+#endif
+
+#if (2 || 0) && !0 && (1 ? 1 : 0)
+int logical_ok = 1;
+#endif
+
+/* --- empty arguments -------------------------------------------------- */
+#define OPTIONAL(x) [ x]
+int opt_empty = 0 OPTIONAL();
+int opt_full  = 0 OPTIONAL( 5);
+
+/* --- stringize of variadic ------------------------------------------- */
+#define VSTR(...) #__VA_ARGS__
+const char *vstr = VSTR( a, b, c);
+
+/* --- comments inside macro invocations ------------------------------- */
+int commented = ADD( 1 /* first */, 2 /* second */);
+
+/* --- nested conditionals --------------------------------------------- */
+#if 1
+#  if 1
+int nested_both = 1;
+#  else
+int nested_inner_else = 1;
+#  endif
+#else
+#  if 1
+int nested_outer_else = 1;
+#  endif
+#endif
+
+/* --- redefinition via #undef ----------------------------------------- */
+#define TOGGLE 1
+#undef TOGGLE
+#define TOGGLE 2
+int toggled = TOGGLE;
+
+/* --- paste with empty token ------------------------------------------ */
+#define MAYBE(x) prefix ## x
+int maybe = MAYBE( 1);
+
+/* --- chained object macros ------------------------------------------- */
+#define CHAIN_A CHAIN_B
+#define CHAIN_B CHAIN_C
+#define CHAIN_C 99
+int chained = CHAIN_A;
+
+/* --- line continuation inside arguments ------------------------------ */
+int continued = ADD( 1, \
+                     2);
+
+/* --- #pragma (ignored) ----------------------------------------------- */
+#pragma once
+#pragma GCC diagnostic ignored "-Wunused"
+
+int after_pragma = 1;
+

@@ -531,9 +531,11 @@ int   main( int argc, char *argv[])
    {
       const char   *current_file;
       size_t       expected_line;
+      int          at_line_start;
 
       current_file  = name;
       expected_line = 1;
+      at_line_start = 1;
 
       while( (rval = mulle_cpp_next_token( cpp, &token)) == mulle_cpp_ok)
       {
@@ -542,24 +544,35 @@ int   main( int argc, char *argv[])
             print_token( stdout, token);
             /* a newline token reports the line it terminates + 1 */
             expected_line = token->line;
+            at_line_start = 1;
             continue;
          }
 
          if( token->file && strcmp( token->file, current_file))
          {
+            if( ! at_line_start)
+               fputc( '\n', stdout);
             mulle_printf( "# %lu \"%s\"\n",
                     (unsigned long) token->line, token->file);
             current_file  = token->file;
             expected_line = token->line;
+            at_line_start = 1;
          }
          else if( token->line != expected_line)
          {
-            mulle_printf( "# %lu \"%s\"\n",
-                    (unsigned long) token->line, current_file);
+            /* only start a fresh marker line at a line boundary; a forward
+             * jump in mid-line (a line continuation) is not a marker */
+            if( at_line_start)
+            {
+               mulle_printf( "# %lu \"%s\"\n",
+                       (unsigned long) token->line, current_file);
+               at_line_start = 1;
+            }
             expected_line = token->line;
          }
 
          print_token( stdout, token);
+         at_line_start = 0;
       }
    }
 

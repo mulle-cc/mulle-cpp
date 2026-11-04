@@ -85,3 +85,51 @@ int virtual_line2 = 300;
  
 # 307 "virtual.c"
 int long_sum = ((10) +     (20));
+
+ 
+# 313 "virtual.c"
+int undef_is_false = 1;
+# 321 "virtual.c"
+int unparen_false = 1;
+# 324 "virtual.c"
+ 
+# 326 "virtual.c"
+int precedence_ok = 1;
+# 330 "virtual.c"
+int logical_ok = 1;
+# 333 "virtual.c"
+ 
+# 335 "virtual.c"
+int opt_empty = 0 [ ];
+int opt_full  = 0 [ 5];
+
+ 
+# 340 "virtual.c"
+const char *vstr = "a,b,c";
+
+ 
+int commented = ((1  ) + (2  ));
+
+ 
+# 348 "virtual.c"
+int nested_both = 1;
+# 358 "virtual.c"
+ 
+# 362 "virtual.c"
+int toggled = 2;
+
+ 
+# 366 "virtual.c"
+int maybe = prefix1;
+
+ 
+# 372 "virtual.c"
+int chained = 99;
+
+ 
+int continued = ((1) + (2));
+
+ 
+# 382 "virtual.c"
+int after_pragma = 1;
+

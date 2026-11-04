@@ -32,6 +32,12 @@
 //  ARISING IN ANY WAY OUT OF THE USE OF THIS SOFTWARE, EVEN IF ADVISED OF THE
 //  POSSIBILITY OF SUCH DAMAGE.
 //
+/*
+ * Tokens are almost always small; keep the print scratch buffer on the
+ * stack for anything up to this size to avoid per-token heap traffic.
+ */
+#define MULLE_ALLOCA_STACKSIZE  512
+
 #include <mulle-cpp-engine/mulle-cpp-engine.h>
 #include <mulle-core/mulle-core.h>
 
@@ -141,7 +147,6 @@ static char   *read_stdin( size_t *length)
 static void   print_token( FILE *out, struct mulle_cpp_token *token)
 {
    size_t   length;
-   char     *buf;
    size_t   n;
 
    /* comments become a single space, like `cc -E` */
@@ -155,11 +160,12 @@ static void   print_token( FILE *out, struct mulle_cpp_token *token)
    if( ! length)
       return;
 
-   buf = mulle_malloc( length);
-   n = mulle_cpp_token_get_bytes( token, buf, length);
-   if( n)
-      fwrite( buf, 1, n, out);
-   mulle_free( buf);
+   mulle_alloca_do( buf, char, length)
+   {
+      n = mulle_cpp_token_get_bytes( token, buf, length);
+      if( n)
+         fwrite( buf, 1, n, out);
+   }
 }
 
 

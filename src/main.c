@@ -585,5 +585,10 @@ int   main( int argc, char *argv[])
 
    mulle_cpp_destroy( cpp);
    mulle_free( source);
+   mulle_free( include_paths);
+   mulle_free( quote_paths);
+   mulle_free( system_paths);
+   mulle_free( defines);
+   mulle_free( undefines);
    return( rval == mulle_cpp_eof ? 0 : 1);
 }

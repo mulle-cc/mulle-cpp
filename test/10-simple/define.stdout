@@ -1,2 +1,2 @@
 # 1 "define.h"
-typedef char *FOO;
+typedef char *foo;

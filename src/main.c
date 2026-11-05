@@ -46,6 +46,7 @@
 #include <stdlib.h>
 #include <string.h>
 #include <unistd.h>
+#include <fcntl.h>
 
 
 /*
@@ -163,17 +164,25 @@ static char   *read_stdin( size_t *length)
  * through a stdio buffer first. Empty files and filesystems that refuse a
  * mapping fall back to the read path.
  */
-static int   mapped_file_open( struct mapped_file *f, const char *path)
+static int   mapped_file_open( struct mapped_file *f, const char *path,
+                               mulle_mmap_file_t handle)
 {
    memset( f, 0, sizeof( *f));
 
-   mulle_mmap_init( &f->map, mulle_mmap_read);
-   if( ! mulle_mmap_map_file( &f->map, path))
+   /* The resolver already opened the file to find it: map that handle instead
+    * of opening the winning candidate a second time. */
+   if( handle != MULLE_MMAP_INVALID_HANDLE)
    {
-      f->bytes     = mulle_mmap_get_bytes( &f->map);
-      f->length    = mulle_mmap_get_length( &f->map);
-      f->is_mapped = 1;
-      return( 1);
+      mulle_mmap_init( &f->map, mulle_mmap_read);
+      if( ! _mulle_mmap_map( &f->map, handle))
+      {
+         f->bytes     = mulle_mmap_get_bytes( &f->map);
+         f->length    = mulle_mmap_get_length( &f->map);
+         f->is_mapped = 1;
+         close( handle);
+         return( 1);
+      }
+      close( handle);
    }
 
    f->bytes = read_file( path, &f->length);
@@ -226,12 +235,12 @@ static void   print_line_marker( struct mulle_buffer *out,
 
 static void   print_token( struct mulle_buffer *out, struct mulle_cpp_token *token)
 {
-   struct lexer_range   *range;
+   struct mulle_cpp_lexer_range   *range;
    size_t               i;
    size_t               nranges;
 
    /* comments become a single space, like `cc -E` */
-   if( lexer_code_is_comment( token->code))
+   if( mulle_cpp_lexer_code_is_comment( token->code))
    {
       mulle_buffer_add_char( out, ' ');
       return;
@@ -279,27 +288,45 @@ static char   *source_dir;
 static int    had_error;
 
 
+/*
+ * Build "<dir>/<name>" in the path buffer and open it. The open is the test:
+ * a separate access() would only add a second syscall for the candidate that
+ * wins, and an unreadable file fails open() just the same. The handle is kept
+ * so that mapping the winner does not open it again.
+ */
 static const char   *try_dir( const char *dir, const char *name,
-                              char *buf, size_t bufsize)
+                              struct mulle_buffer *path,
+                              mulle_mmap_file_t *handle)
 {
+   char   *s;
+
    if( ! dir)
       return( NULL);
-   snprintf( buf, bufsize, "%s/%s", dir, name);
-   if( access( buf, R_OK) == 0)
-      return( buf);
-   return( NULL);
+
+   mulle_buffer_reset( path);
+   mulle_buffer_add_string( path, dir);
+   mulle_buffer_add_char( path, '/');
+   mulle_buffer_add_string( path, name);
+   mulle_buffer_add_char( path, 0);          /* open() wants a C string */
+
+   s       = mulle_buffer_get_bytes( path);
+   *handle = open( s, O_RDONLY);
+   if( *handle < 0)
+      return( NULL);
+   return( s);
 }
 
 
 static const char   *find_in( char **dirs, int n,
-                              const char *name, char *buf, size_t bufsize)
+                              const char *name, struct mulle_buffer *path,
+                              mulle_mmap_file_t *handle)
 {
    int          i;
    const char   *found;
 
    for( i = 0; i < n; i++)
    {
-      found = try_dir( dirs[ i], name, buf, bufsize);
+      found = try_dir( dirs[ i], name, path, handle);
       if( found)
          return( found);
    }
@@ -314,7 +341,8 @@ static const char   *find_in( char **dirs, int n,
  */
 static const char   *find_include_after( const char *name, const char *dir,
                                          int system, int *saw_dir,
-                                         char *buf, size_t bufsize)
+                                         struct mulle_buffer *path,
+                                         mulle_mmap_file_t *handle)
 {
    char *const            *lists[ 3];
    size_t                counts[ 3];
@@ -353,7 +381,7 @@ static const char   *find_include_after( const char *name, const char *dir,
             }
             continue;
          }
-         found = try_dir( lists[ l][ i], name, buf, bufsize);
+         found = try_dir( lists[ l][ i], name, path, handle);
          if( found)
             return( found);
       }
@@ -368,36 +396,41 @@ static const char   *find_include_after( const char *name, const char *dir,
  * its own directory (every mulle-*.h does) silently loses it, because the
  * search only knew about the top level source directory.
  */
+static int   dir_of_include( const char *including_path, char *dir,
+                             size_t dir_size)
+{
+   const char   *slash;
+   size_t       len;
+
+   if( ! including_path)
+      return( 0);
+   slash = strrchr( including_path, '/');
+   if( ! slash)
+      return( 0);
+   len = (size_t) (slash - including_path);
+   if( ! len || len >= dir_size)
+      return( 0);
+   memcpy( dir, including_path, len);
+   dir[ len] = 0;
+   return( 1);
+}
+
+
 static const char   *find_include( const char *name, int system, int is_next,
                                    const char *including_path,
-                                   char *buf, size_t bufsize)
+                                   struct mulle_buffer *path,
+                                   mulle_mmap_file_t *handle)
 {
    const char   *found;
-   const char   *slash;
    char         dir[ 4096];
-   size_t       len;
    int          have_dir;
    int          saw_dir;
 
-   have_dir = 0;
-   if( including_path)
-   {
-      slash = strrchr( including_path, '/');
-      if( slash)
-      {
-         len = (size_t) (slash - including_path);
-         if( len && len < sizeof( dir))
-         {
-            memcpy( dir, including_path, len);
-            dir[ len] = 0;
-            have_dir  = 1;
-         }
-      }
-   }
+   have_dir = dir_of_include( including_path, dir, sizeof( dir));
 
    if( is_next && have_dir)
    {
-      found = find_include_after( name, dir, system, &saw_dir, buf, bufsize);
+      found = find_include_after( name, dir, system, &saw_dir, path, handle);
       if( found)
          return( found);
       /* The including directory is not part of the search list at all (a
@@ -411,32 +444,32 @@ static const char   *find_include( const char *name, int system, int is_next,
    {
       if( have_dir)
       {
-         found = try_dir( dir, name, buf, bufsize);
+         found = try_dir( dir, name, path, handle);
          if( found)
             return( found);
       }
 
-      found = try_dir( source_dir, name, buf, bufsize);
+      found = try_dir( source_dir, name, path, handle);
       if( found)
          return( found);
-      found = find_in( quote_paths, n_quote_paths, name, buf, bufsize);
+      found = find_in( quote_paths, n_quote_paths, name, path, handle);
       if( found)
          return( found);
    }
 
-   found = find_in( include_paths, n_include_paths, name, buf, bufsize);
+   found = find_in( include_paths, n_include_paths, name, path, handle);
    if( found)
       return( found);
 
-   found = find_in( system_paths, n_system_paths, name, buf, bufsize);
+   found = find_in( system_paths, n_system_paths, name, path, handle);
    if( found)
       return( found);
 
    if( sysroot)
    {
-      snprintf( buf, bufsize, "%s/%s", sysroot, name);
-      if( access( buf, R_OK) == 0)
-         return( buf);
+      found = try_dir( sysroot, name, path, handle);
+      if( found)
+         return( found);
    }
    return( NULL);
 }
@@ -469,6 +502,101 @@ static struct include_cache_entry   *cache_store( const char *path,
 }
 
 
+/*
+ * Resolution memo. The search path does not change while we run, so the same
+ * include spelled the same way resolves to the same file, or to nothing, every
+ * time. Without this every re-include walks the search path again: <stdint.h>
+ * is included 89 times in the mulle-core.h row and probes the file system 89
+ * times, then throws most of those away in the engine's wrapper check.
+ *
+ * A plain <> include does not depend on the including file at all, so its key
+ * is the name alone. Quoted includes and #include_next do depend on the
+ * directory of the including file, which is part of their key.
+ */
+struct include_memo
+{
+   struct include_memo   *next;
+   uint32_t              hash;
+   size_t                length;
+   const char            *path;      /* NULL: known to not resolve */
+   char                  key[ 1];    /* flags, directory, '/', name */
+};
+
+#define INCLUDE_MEMO_BUCKETS  1024
+
+static struct include_memo   *include_memo[ INCLUDE_MEMO_BUCKETS];
+
+
+static uint32_t   include_memo_hash( const char *key, size_t length)
+{
+   uint32_t   hash;
+   size_t     i;
+
+   hash = 2166136261U;
+   for( i = 0; i < length; i++)
+   {
+      hash ^= (uint8_t) key[ i];
+      hash *= 16777619U;
+   }
+   return( hash);
+}
+
+
+static size_t   include_memo_key( char *key, size_t size, const char *dir,
+                                  const char *name, int system, int is_next)
+{
+   size_t   dlen;
+   size_t   nlen;
+
+   dlen = dir ? strlen( dir) : 0;
+   nlen = strlen( name);
+   if( 4 + dlen + nlen > size)
+      return( 0);
+
+   key[ 0] = (char) ('0' + !! system);
+   key[ 1] = (char) ('0' + !! is_next);
+   memcpy( &key[ 2], dir ? dir : "", dlen);
+   key[ 2 + dlen] = '/';          /* a directory can not contain a NUL */
+   memcpy( &key[ 3 + dlen], name, nlen + 1);
+   return( 3 + dlen + nlen);
+}
+
+
+static struct include_memo   *include_memo_lookup( const char *key,
+                                                   size_t length,
+                                                   uint32_t hash)
+{
+   struct include_memo   *memo;
+
+   for( memo = include_memo[ hash % INCLUDE_MEMO_BUCKETS];
+        memo;
+        memo = memo->next)
+      if( memo->hash == hash &&
+          memo->length == length &&
+          ! memcmp( memo->key, key, length))
+         return( memo);
+   return( NULL);
+}
+
+
+static void   include_memo_store( const char *key, size_t length,
+                                  uint32_t hash, const char *path)
+{
+   struct include_memo   *memo;
+   struct include_memo  **bucket;
+
+   memo         = mulle_malloc( sizeof( *memo) + length);
+   memo->hash   = hash;
+   memo->length = length;
+   memo->path   = path;
+   memcpy( memo->key, key, length);
+
+   bucket   = &include_memo[ hash % INCLUDE_MEMO_BUCKETS];
+   memo->next = *bucket;
+   *bucket    = memo;
+}
+
+
 static void   trace_include( int depth, const char *path)
 {
    char     dots[ 256];
@@ -488,37 +616,97 @@ static int   include_callback( void *baton, const char *name, int system,
                                const char **resolved_name,
                                const char **resolved_path)
 {
-   char                       path[ 4096];
+   char                       dir[ 4096];
+   char                       key[ 4096 + 1024 + 8];
    struct include_cache_entry *cached;
+   struct include_memo        *memo;
    struct mapped_file         file;
    const char                 *found;
+   mulle_mmap_file_t          handle;
+   size_t                     keylen;
+   uint32_t                   hash;
+   int                        have_dir;
+   int                        rval;
 
    (void) baton;
 
-   found = find_include( name, system, is_next, including_path, path,
-                         sizeof( path));
-   if( ! found)
-      return( 0);
-
-   /* gcc -H shape: one dot more than the including file, then the path.
-    * A depth of 0 means __has_include probing, which does not open anything */
-   if( trace_headers && depth > 0)
-      trace_include( depth, found);
-
-   cached = cache_lookup( found);
-   if( ! cached)
+   /* A <> include resolves the same way from anywhere, so only quoted
+    * includes and #include_next need the including directory in the key. */
+   have_dir = (system && ! is_next) ? 0
+                                    : dir_of_include( including_path, dir,
+                                                      sizeof( dir));
+   keylen   = include_memo_key( key, sizeof( key), have_dir ? dir : NULL,
+                                name, system, is_next);
+   hash     = 0;
+   memo     = NULL;
+   if( keylen)
    {
-      if( ! mapped_file_open( &file, found))
-         return( 0);
-
-      cached = cache_store( found, &file);
+      hash = include_memo_hash( key, keylen);
+      memo = include_memo_lookup( key, keylen, hash);
    }
 
-   *bytes         = cached->file.bytes;
-   *length        = cached->file.length;
-   *resolved_name = name;
-   *resolved_path = cached->path;
-   return( 1);
+   /* known not to resolve: do not ask the file system again */
+   if( memo && ! memo->path)
+      return( 0);
+
+   handle = MULLE_MMAP_INVALID_HANDLE;
+   rval   = 0;
+
+   /* The candidate path is built in a buffer, so a long path is no longer
+    * truncated and no format string runs per directory. */
+   mulle_buffer_do( path)
+   {
+      if( memo)
+         found = memo->path;
+      else
+      {
+         found = find_include( name, system, is_next, including_path,
+                               path, &handle);
+         if( ! found)
+         {
+            if( keylen)
+               include_memo_store( key, keylen, hash, NULL);
+            break;
+         }
+      }
+
+      /* gcc -H shape: one dot more than the including file, then the path.
+       * A depth of 0 means __has_include probing, which does not open
+       * anything */
+      if( trace_headers && depth > 0)
+         trace_include( depth, found);
+
+      cached = cache_lookup( found);
+      if( ! cached)
+      {
+         /* maps the handle the resolver opened, closing it in either case */
+         if( ! mapped_file_open( &file, found, handle))
+            break;
+         handle = MULLE_MMAP_INVALID_HANDLE;
+         cached = cache_store( found, &file);
+      }
+      else if( handle != MULLE_MMAP_INVALID_HANDLE)
+      {
+         close( handle);              /* mapped by an earlier include */
+         handle = MULLE_MMAP_INVALID_HANDLE;
+      }
+
+      if( keylen && ! memo)
+         include_memo_store( key, keylen, hash, cached->path);
+
+      *bytes         = cached->file.bytes;
+      *length        = cached->file.length;
+      *resolved_name = name;
+      *resolved_path = cached->path;
+      rval           = 1;
+      break;
+   }
+
+   /* a failed mapping leaves the resolver's handle open */
+   if( handle != MULLE_MMAP_INVALID_HANDLE)
+      close( handle);
+
+   return( rval);
 }
 
 
@@ -690,7 +878,8 @@ int   main( int argc, char *argv[])
 
    if( path && strcmp( path, "-"))
    {
-      if( ! mapped_file_open( &source_file, path))
+      if( ! mapped_file_open( &source_file, path,
+                              MULLE_MMAP_INVALID_HANDLE))
       {
          mulle_fprintf( stderr, "mulle-cpp: can not read \"%s\"\n", path);
          return( 1);

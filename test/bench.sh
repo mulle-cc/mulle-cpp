@@ -69,7 +69,14 @@ then
 fi
 
 tmp="$(mktemp -d)"
-trap 'rm -rf "${tmp}"' EXIT
+# KEEP=1 leaves the generated tree and inputs behind, so a row can be measured
+# again afterwards (rowcost.sh) instead of being rebuilt by hand.
+if [ -n "${KEEP:-}" ]
+then
+   echo "tmp: ${tmp}"
+else
+   trap 'rm -rf "${tmp}"' EXIT
+fi
 
 # macro/directive heavy
 python3 -c '

@@ -149,6 +149,35 @@ static char   *read_stdin( size_t *length)
  * fwrite flusher) when it fills, instead of one stdio call per token. */
 #define OUTPUT_BUFFER_SIZE   (64 * 1024)
 
+
+/* Emit `# <line> "<file>"\n` without the printf machinery. On directive
+ * heavy sources line markers are a sizeable share of the output, and a
+ * vsprintf costs well over a hundred instructions per marker. */
+static void   print_line_marker( struct mulle_buffer *out,
+                                 size_t line,
+                                 const char *file)
+{
+   char     buf[ 24];
+   size_t   i;
+
+   i = sizeof( buf);
+   do
+   {
+      buf[ --i] = (char) ('0' + (line % 10));
+      line      /= 10;
+   }
+   while( line);
+
+   mulle_buffer_add_char( out, '#');
+   mulle_buffer_add_char( out, ' ');
+   mulle_buffer_add_bytes( out, &buf[ i], sizeof( buf) - i);
+   mulle_buffer_add_char( out, ' ');
+   mulle_buffer_add_char( out, '"');
+   mulle_buffer_add_string( out, file ? file : "(null)");
+   mulle_buffer_add_char( out, '"');
+   mulle_buffer_add_char( out, '\n');
+}
+
 static void   print_token( struct mulle_buffer *out, struct mulle_cpp_token *token)
 {
    struct lexer_range   *range;
@@ -165,6 +194,23 @@ static void   print_token( struct mulle_buffer *out, struct mulle_cpp_token *tok
    /* write the referenced source ranges directly (usually a single range),
     * avoiding a scratch copy and a second pass over the ranges */
    nranges = mulle_cpp_token_get_nranges( token);
+   if( nranges == 1)
+   {
+      /* single ranges are the norm: skip the loop and add_bytes, whose
+       * memcpy setup costs more than the one byte most operators carry */
+      range = mulle_cpp_token_get_range( token, 0);
+      if( range->end == range->start)
+         return;
+      if( range->end - range->start == 1)
+      {
+         mulle_buffer_add_char( out, *range->start);
+         return;
+      }
+      mulle_buffer_add_bytes( out, range->start,
+                              (size_t) (range->end - range->start));
+      return;
+   }
+
    for( i = 0; i < nranges; i++)
    {
       range = mulle_cpp_token_get_range( token, i);
@@ -550,7 +596,7 @@ int   main( int argc, char *argv[])
                                                     stdout, NULL);
       out = mulle_flushablebuffer_as_buffer( &output);
 
-      mulle_buffer_sprintf( out, "# 1 \"%s\"\n", name);
+      print_line_marker( out, 1, name);
 
       current_file  = mulle_cpp_get_source_name( cpp);
       expected_line = 1;
@@ -574,8 +620,7 @@ int   main( int argc, char *argv[])
          {
             if( ! at_line_start)
                mulle_buffer_add_char( out, '\n');
-            mulle_buffer_sprintf( out, "# %lu \"%s\"\n",
-                                  (unsigned long) token->line, token->file);
+            print_line_marker( out, (size_t) token->line, token->file);
             current_file  = token->file;
             expected_line = token->line;
             at_line_start = 1;
@@ -586,8 +631,7 @@ int   main( int argc, char *argv[])
              * jump in mid-line (a line continuation) is not a marker */
             if( at_line_start)
             {
-               mulle_buffer_sprintf( out, "# %lu \"%s\"\n",
-                                     (unsigned long) token->line, current_file);
+               print_line_marker( out, (size_t) token->line, current_file);
                at_line_start = 1;
             }
             expected_line = token->line;

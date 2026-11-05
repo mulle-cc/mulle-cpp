@@ -1,0 +1,11 @@
+# 1 "has-attribute.h"
+# 10 "has-attribute.h"
+HAS_ATTRIBUTE
+# 14 "has-attribute.h"
+HAS_BUILTIN
+# 18 "has-attribute.h"
+NOTHROW
+# 24 "has-attribute.h"
+EXPECT
+# 42 "has-attribute.h"
+C_ATTRIBUTE_OK

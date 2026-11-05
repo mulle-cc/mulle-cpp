@@ -1,0 +1,2 @@
+-I first -I second
+include-next.h

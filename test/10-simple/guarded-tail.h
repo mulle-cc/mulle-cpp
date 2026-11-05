@@ -1,0 +1,5 @@
+#ifndef GUARDED_TAIL_H
+#define GUARDED_TAIL_H
+BODY
+#endif
+TAIL

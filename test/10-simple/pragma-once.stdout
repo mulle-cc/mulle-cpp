@@ -1,0 +1,5 @@
+# 1 "pragma-once-main.h"
+# 2 "pragma-once.h"
+P_ONCE
+# 3 "pragma-once-main.h"
+PMAIN

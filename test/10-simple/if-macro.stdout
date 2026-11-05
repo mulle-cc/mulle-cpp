@@ -1,0 +1,17 @@
+# 1 "if-macro.h"
+# 9 "if-macro.h"
+ADD_OK
+# 15 "if-macro.h"
+CAT_OK
+# 21 "if-macro.h"
+NESTED_OK
+# 27 "if-macro.h"
+VARIADIC_OK
+# 33 "if-macro.h"
+OBJECT_OK
+# 41 "if-macro.h"
+ELIF_OK
+# 46 "if-macro.h"
+ 
+# 51 "if-macro.h"
+RECURSION_FALSE

@@ -1,0 +1,7 @@
+# 1 "dup-include/root.h"
+# 2 "one/mid.h"
+one=1
+# 2 "two/mid.h"
+two=2
+# 3 "dup-include/root.h"
+done

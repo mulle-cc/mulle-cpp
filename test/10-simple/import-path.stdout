@@ -1,0 +1,11 @@
+# 1 "import-path.h"
+# 1 "x.h"
+X1
+# 2 "import-a/a.h"
+A_BODY
+# 1 "x.h"
+X2
+# 2 "import-b/b.h"
+B_BODY
+# 3 "import-path.h"
+MAIN

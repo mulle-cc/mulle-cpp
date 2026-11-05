@@ -17,11 +17,14 @@ seed="${2:-1}"
 bin="${MULLE_CPP:-}"
 if [ -z "${bin}" ]
 then
-   bin="$(find "${HOME}/.mulle/var/cache/sde" -path "*mulle-cpp-test*/dependency/Debug/bin/mulle-cpp" 2>/dev/null | head -1)"
+   # only the Release product of this project: kitchen-dir follows the
+   # configured build style and hands back a Debug binary, and a cache wide
+   # wildcard also matched mulle-cpp-engine-* and picked an arbitrary hit
+   bin="$( cd "${here}/.." && mulle-sde product --release 2>/dev/null | head -n 1)"
 fi
 if [ -z "${bin}" ] || [ ! -x "${bin}" ]
 then
-   echo "fuzz: can not locate mulle-cpp (set MULLE_CPP)" >&2
+   echo "fuzz: 'mulle-sde product --release' found no mulle-cpp, craft a Release build first (or set MULLE_CPP)" >&2
    exit 1
 fi
 

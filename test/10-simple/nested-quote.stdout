@@ -1,0 +1,7 @@
+# 1 "nested-quote/root.h"
+# 1 "leaf.h"
+int leaf;
+# 2 "sub/mid.h"
+int mid;
+# 2 "nested-quote/root.h"
+int after_mid;

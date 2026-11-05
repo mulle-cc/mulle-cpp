@@ -1,0 +1,11 @@
+# 1 "has-include.h"
+# 2 "has-include.h"
+FOUND_QUOTED
+# 8 "has-include.h"
+FOUND_ANGLE
+# 16 "has-include.h"
+MISSING_OK
+# 20 "has-include.h"
+DEFINED_OK
+# 24 "has-include.h"
+IFDEF_OK

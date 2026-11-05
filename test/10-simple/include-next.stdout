@@ -1,0 +1,6 @@
+# 1 "include-next.h"
+# 1 "both.h"
+SECOND
+FIRST
+# 2 "include-next.h"
+MAIN_BODY

@@ -1,0 +1,11 @@
+# 1 "guard-dedup.h"
+# 3 "guarded.h"
+ONE
+# 3 "guarded-tail.h"
+BODY
+# 5 "guarded-tail.h"
+TAIL
+# 5 "guarded-tail.h"
+TAIL
+# 5 "guard-dedup.h"
+MAIN_BODY

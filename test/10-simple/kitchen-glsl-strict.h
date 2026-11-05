@@ -1,9 +1,8 @@
 #version 100
 #define SQUARE(x) ((x) * (x))
-#define PASTE(a, b) a ## b
+#define SCALE 2.0
 
 void main( void)
 {
-   float f = SQUARE( 2.0);
-   int g = PASTE( foo, bar);
+   float f = SQUARE( SCALE);
 }

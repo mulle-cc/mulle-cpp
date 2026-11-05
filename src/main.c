@@ -285,7 +285,6 @@ static int    n_system_paths;
 static char   *sysroot;
 static int    trace_headers;
 static char   *source_dir;
-static int    had_error;
 
 
 /*
@@ -715,8 +714,6 @@ static void   diagnostic_callback( void *baton, const char *file, size_t line,
                                    const char *message)
 {
    (void) baton;
-   if( severity >= 2)
-      had_error = 1;
    mulle_fprintf( stderr, "%s:%zu:%zu: %s: %s\n",
             file ? file : "<input>", line, column,
             severity >= 2 ? "error" : "warning", message);
@@ -735,6 +732,7 @@ int   main( int argc, char *argv[])
    size_t                     length;
    int                        i;
    int                        rval;
+   int                        had_error;
    enum mulle_cpp_dialect_kind dialect_kind;
    char                       **defines;
    char                       **undefines;
@@ -1001,6 +999,10 @@ int   main( int argc, char *argv[])
 
       mulle_flushablebuffer_done( &output);
    }
+
+   /* the error verdict belongs to the engine, not to this frontend: a
+    * library consumer gets it from the same place */
+   had_error = mulle_cpp_has_error( cpp);
 
 #ifdef MULLE_TEST
    mulle_cpp_destroy( cpp);

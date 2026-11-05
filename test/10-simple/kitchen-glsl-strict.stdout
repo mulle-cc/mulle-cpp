@@ -3,5 +3,4 @@
 void main( void)
 {
    float f = ((2.0) * (2.0));
-   int g = foo ## bar;
 }

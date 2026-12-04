@@ -1,1 +1,1 @@
-mulle-cpp;${MULLE__CPP_NODETYPE:-git};no-link;7CDCD1B5-722F-4897-A8B5-CA10376B7D9A;${MULLE__CPP_URL:-/home/src/srcM/mulle-cc/mulle-cpp};${MULLE__CPP_BRANCH};${MULLE__CPP_TAG:-};;
+mulle-cpp;${MULLE__CPP_NODETYPE:-tar};no-cmake-loader,no-cmake-searchpath,no-import,no-link;603B76E0-B6F5-4EC2-AE07-6D11D3F78B02;${MULLE__CPP_URL:-https://github.com/mulle-cc/mulle-cpp/archive/${MULLE_TAG}.tar.gz};${MULLE__CPP_BRANCH};${MULLE__CPP_TAG:-latest};;

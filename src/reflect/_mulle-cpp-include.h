@@ -16,7 +16,7 @@
 
 // To remove the following dependency (headers and library) completely:
 //   `mulle-sde dependency remove mulle-cpp-engine`
-// (Use 3571C0F3-76B0-4635-8114-2EB8356C7A07 instead of mulle-cpp-engine, if there are duplicate entries)
+// (Use ABEDA4CF-C71F-4548-A962-A667754B7B72 instead of mulle-cpp-engine, if there are duplicate entries)
 //
 // You can tweak the following #include with these commands:
 //    remove #include: `mulle-sde dependency mark mulle-cpp-engine no-header`

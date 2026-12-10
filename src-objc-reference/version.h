@@ -4,24 +4,24 @@
 /*
  *  version:  major, minor, patch
  */
-#define MULLE_CPP_VERSION  ((0 << 20) | (7 << 8) | 56)
+#define MULLE__CPP_VERSION  ((0 << 20) | (7 << 8) | 56)
 
 
 static inline unsigned int   mulle_cpp_get_version_major( void)
 {
-   return( MULLE_CPP_VERSION >> 20);
+   return( MULLE__CPP_VERSION >> 20);
 }
 
 
 static inline unsigned int   mulle_cpp_get_version_minor( void)
 {
-   return( (MULLE_CPP_VERSION >> 8) & 0xFFF);
+   return( (MULLE__CPP_VERSION >> 8) & 0xFFF);
 }
 
 
 static inline unsigned int   mulle_cpp_get_version_patch( void)
 {
-   return( MULLE_CPP_VERSION & 0xFF);
+   return( MULLE__CPP_VERSION & 0xFF);
 }
 
 #endif

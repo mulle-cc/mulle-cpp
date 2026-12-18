@@ -421,7 +421,7 @@ int  main( int argc, char *argv[])
          case '$' :
             if( ! strcmp( s, "$pretty"))
             {
-               printf( "%s\n", [[@"/home/foo.h" prettyPath] UTF8String]);
+               printf( "%s\n", [[@"/home/me/foo.h" prettyPath] UTF8String]);
                return( 0);
             }
             if( ! strcmp( s, "$octal"))
